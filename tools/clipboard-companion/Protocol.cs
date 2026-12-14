@@ -10,6 +10,15 @@ namespace SunshineClipboard;
 //   PING / PONG = opaque bytes, echoed
 // Types 1 and 2 are reserved.
 enum FrameType : byte { Clip = 3, Ack = 4, Ping = 5, Pong = 6 }
+
+// Microphone channel frames ("sunshine-microphone/1", same framing, own numbering; body at most 64 KB):
+//   HELLO (client->host, first) = UTF-8 JSON {"rate":48000,"channels":1,"format":"s16le","frame_ms":10,"client":"<name>"}
+//   START / STOP (host->client, empty) = open / close the microphone
+//   AUDIO (client->host) = 10 ms of PCM s16le mono 48 kHz (960 bytes)
+//   ERROR (either way) = UTF-8 text, logged
+//   PING / PONG = opaque bytes, echoed
+// Unknown types are skipped.
+enum MicFrame : byte { Hello = 1, Start = 2, Stop = 3, Audio = 4, Error = 5, Ping = 6, Pong = 7 }
 enum Fmt : byte { Text = 1, Png = 2, Html = 3, Rtf = 4 }
 
 sealed class Clip

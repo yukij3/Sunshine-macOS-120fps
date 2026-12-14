@@ -21,6 +21,8 @@ sealed class Daemon
     Config _cfg;
     DateTime _cfgTime;
     Client _client;
+    MicLink _mic;
+    IReadOnlyList<PairedHost> _hosts;
     StreamWatch.Stream _stream;
     X509Certificate2 _identity;
     string _identityPem = "";
@@ -43,9 +45,10 @@ sealed class Daemon
         _cfgTime = File.Exists(_cfgPath) ? File.GetLastWriteTimeUtc(_cfgPath) : default;
         _hwnd = CreateMessageWindow("SunshineClipboardWindow", _proc);
         RegisterSuspendResumeNotification(_hwnd, 0 /* DEVICE_NOTIFY_WINDOW_HANDLE */);
-        NetworkChange.NetworkAddressChanged += (_, _) => Post(() => _client?.Kick());
+        NetworkChange.NetworkAddressChanged += (_, _) => Post(() => { _client?.Kick(); _mic?.Kick(); });
         ThreadPool.RegisterWaitForSingleObject(stop, (_, _) => Post(() => { Log.Info("stop requested"); PostQuitMessage(0); }), null, -1, true);
-        Log.Info($"Sunshine clipboard companion {Program.Version} start, pid {Environment.ProcessId}; syncs while a Moonlight stream is open");
+        Log.Info($"Sunshine clipboard companion {Program.Version} start, pid {Environment.ProcessId}; syncs while a Moonlight stream is open" +
+                 (_cfg.MicEnabled ? ", offers the microphone" : ""));
         SetTimer(_hwnd, TimerCheck, 2000, IntPtr.Zero);
         Check();
         while (GetMessageW(out var msg, IntPtr.Zero, 0, 0) > 0)
@@ -53,7 +56,7 @@ sealed class Daemon
             TranslateMessage(ref msg);
             DispatchMessageW(ref msg);
         }
-        if (_client != null) Stop("exiting");
+        if (_client != null) Stop("exiting", 2000);
     }
 
     public void Post(Action a)
@@ -85,6 +88,7 @@ sealed class Daemon
                 case WM_POWERBROADCAST when (uint)wp is PBT_APMRESUMEAUTOMATIC or PBT_APMRESUMESUSPEND:
                     Log.Info("resumed from sleep");
                     _client?.Kick();
+                    _mic?.Kick();
                     return (IntPtr)1;
             }
         }
@@ -103,6 +107,7 @@ sealed class Daemon
                 _cfgTime = t;
                 _cfg = Config.Load(_cfgPath);
                 Log.Info("config reloaded");
+                if (_client != null) SyncMic();
             }
         }
         catch (Exception e) { Log.Warn("config reload failed, keeping the old one: " + e.Message); }
@@ -144,13 +149,33 @@ sealed class Daemon
         Log.Info($"Moonlight is streaming from \"{stream.HostName}\": sync on");
         _client = new Client(_cfg, this, matching, _identity);
         _client.Start();
+        _hosts = matching;
+        SyncMic();
     }
 
-    void Stop(string why)
+    /// <summary>The microphone channel runs alongside the clipboard one unless config turns it off.</summary>
+    void SyncMic(int waitMs = 0)
+    {
+        bool want = _client != null && _cfg.MicEnabled;
+        if (want && _mic == null)
+        {
+            _mic = new MicLink(() => _cfg, _hosts, _identity, Program.MicToneHz);
+            _mic.Start();
+        }
+        else if (!want && _mic != null)
+        {
+            if (_client != null) Log.Info("mic: turned off in config");
+            _mic.Stop(waitMs);
+            _mic = null;
+        }
+    }
+
+    void Stop(string why, int waitMs = 0)
     {
         Log.Info(why);
         _client.Stop();
         _client = null;
+        SyncMic(waitMs);   // closes the microphone
         _stream = null;
         Listen(false);
         Trim();

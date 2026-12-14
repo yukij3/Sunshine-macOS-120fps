@@ -9,6 +9,7 @@ static class Log
     static string _path;
 
     public static void Open(string dir) => _path = Path.Combine(dir, "clipboard.log");
+    public static void OpenFile(string path) => _path = Path.GetFullPath(path);
 
     public static void Info(string m) => Write("I", m);
     public static void Warn(string m) => Write("W", m);

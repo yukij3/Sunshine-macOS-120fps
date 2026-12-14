@@ -11,6 +11,9 @@ sealed class Config
     public bool PushOnConnect = true;        // send the PC clipboard on connect if it changed since the last sync
     public long MaxBytes = 32L << 20;
     public bool Text = true, Image = true, Html = true, Rtf = true;
+    public bool MicEnabled = true;           // offer the PC microphone to the host (it opens it only on request)
+    public string MicDevice = "";            // part of a recording device's name; empty = Windows' default device
+    public double MicToneHz;                 // above 0: send a test sine at -12 dBFS instead of the microphone
 
     public static Config Load(string path)
     {
@@ -25,6 +28,12 @@ sealed class Config
         if (r.TryGetProperty("formats", out var f))
         {
             c.Text = B(f, "text", true); c.Image = B(f, "image", true); c.Html = B(f, "html", true); c.Rtf = B(f, "rtf", true);
+        }
+        if (r.TryGetProperty("mic", out var m) && m.ValueKind == JsonValueKind.Object)
+        {
+            c.MicEnabled = B(m, "enabled", true);
+            if (m.TryGetProperty("device", out var d) && d.ValueKind == JsonValueKind.String) c.MicDevice = d.GetString().Trim();
+            if (m.TryGetProperty("tone_hz", out var t) && t.ValueKind == JsonValueKind.Number) c.MicToneHz = Math.Clamp(t.GetDouble(), 0, 20_000);
         }
         return c;
     }

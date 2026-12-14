@@ -15,7 +15,7 @@
     <RootNamespace>SunshineClipboard</RootNamespace>
     <Version>1.0.0</Version>
     <Product>Sunshine clipboard companion</Product>
-    <Description>Shares the clipboard with a Sunshine host while Moonlight streams</Description>
+    <Description>Shares the clipboard and the microphone with a Sunshine host while Moonlight streams</Description>
     <Copyright>GPL-3.0</Copyright>
     <DebugType>none</DebugType>
     <InvariantGlobalization>true</InvariantGlobalization>
