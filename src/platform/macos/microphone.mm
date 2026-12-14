@@ -8,6 +8,7 @@
 #include "src/logging.h"
 #include "src/platform/common.h"
 #include "src/platform/macos/av_audio.h"
+#include "src/platform/macos/mic_output.h"
 
 namespace platf {
   using namespace std::literals;
@@ -110,7 +111,20 @@ namespace platf {
       mic->av_audio_capture.hostAudioEnabled = host_audio_enabled ? YES : NO;
       BOOST_LOG(debug) << "Set hostAudioEnabled to: "sv << (host_audio_enabled ? "YES" : "NO");
 
-      if (config::audio.sink.empty()) {
+      // Never capture the device that carries the client's own microphone: the client would hear itself.
+      bool use_tap = config::audio.sink.empty();
+      AVCaptureDevice *configured = nullptr;
+      if (!use_tap) {
+        const char *audio_sink = config::audio.sink.c_str();
+        configured = [AVAudio findMicrophone:[NSString stringWithUTF8String:audio_sink]];
+        if (configured != nullptr && mic_output::carries_microphone_passthrough([[configured uniqueID] UTF8String], [[configured localizedName] UTF8String])) {
+          BOOST_LOG(error) << "audio_sink '"sv << audio_sink << "' carries the client's microphone (microphone passthrough); capturing it would send the client's own voice back. "sv
+                           << "Using the system audio tap instead. Set audio_sink to another device or leave it empty."sv;
+          use_tap = true;
+        }
+      }
+
+      if (use_tap) {
         // Use macOS system-wide audio tap
         BOOST_LOG(info) << "Using macOS system audio tap for capture."sv;
         BOOST_LOG(info) << "Sample rate: "sv << sample_rate << ", Frame size: "sv << frame_size << ", Channels: "sv << channels;
@@ -128,7 +142,7 @@ namespace platf {
           return nullptr;
         }
 
-        if ((audio_capture_device = [AVAudio findMicrophone:[NSString stringWithUTF8String:audio_sink]]) == nullptr) {
+        if ((audio_capture_device = configured) == nullptr) {
           BOOST_LOG(error) << "opening microphone '"sv << audio_sink << "' failed. Please set a valid input source in the Sunshine config."sv;
           BOOST_LOG(error) << "Available inputs:"sv;
 

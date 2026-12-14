@@ -327,6 +327,9 @@ namespace config {
     bool native_pen_touch;  ///< Enable native pen and touch injection.
 
     bool clipboard_sync;  ///< Share the clipboard with paired clients while they stream.
+
+    bool mic_passthrough;  ///< Play a paired client's microphone into a host audio device while it streams.
+    std::string mic_device;  ///< UID or name of the output device for the client microphone; empty for the Sunshine Microphone driver.
   };
 
   namespace flag {

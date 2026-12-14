@@ -28,6 +28,7 @@
 
 // local includes
 #include "crypto.h"
+#include "push_channel.h"
 
 namespace nvhttp {
   class SunshineHTTPS;
@@ -37,7 +38,7 @@ namespace clipboard {
   constexpr std::size_t MAX_CLIP_BYTES = 32u << 20;  ///< Largest clip (sum of all formats) that is sent or accepted.
   constexpr std::string_view UPGRADE_PROTOCOL = "sunshine-clipboard/1";  ///< Value of the HTTP Upgrade header for the push channel.
   constexpr std::string_view RESOURCE_PATH = "/actions/clipboard";  ///< Path of the clipboard resource on the GameStream HTTPS port.
-  constexpr std::size_t FRAME_HEADER_SIZE = 5;  ///< Bytes in a frame header: u32be length of type and body, then u8 type.
+  constexpr std::size_t FRAME_HEADER_SIZE = push_channel::FRAME_HEADER_SIZE;  ///< Bytes in a frame header: u32be length of type and body, then u8 type.
   constexpr std::size_t MAX_SESSIONS = 8;  ///< Upper bound on concurrently open push channels.
 
   /**
@@ -176,13 +177,7 @@ namespace clipboard {
    */
   std::string encode_ack(std::uint64_t id, ack_e status);
 
-  /**
-   * @brief Decoded frame header.
-   */
-  struct frame_header_t {
-    std::uint8_t type;  ///< Raw frame type; unknown types are skipped by receivers.
-    std::size_t body_size;  ///< Bytes of body that follow the header.
-  };
+  using frame_header_t = push_channel::frame_header_t;  ///< Decoded frame header (shared with the other push channels).
 
   /**
    * @brief Parse a frame header and check it against a size limit.
@@ -323,14 +318,7 @@ namespace clipboard {
     std::uint64_t next_id;  ///< Identifier for the next clip sent.
   };
 
-  /**
-   * @brief Decides which clients may use the clipboard.
-   */
-  struct policy_t {
-    std::function<bool()> enabled;  ///< Whether clipboard sharing is turned on.
-    std::function<std::optional<std::string>(const std::string &cert_pem)> authorize;  ///< Name of a paired, enabled client, or nothing.
-    std::function<bool(const std::string &cert_pem)> streaming;  ///< Whether this client has an active stream.
-  };
+  using policy_t = push_channel::policy_t;  ///< Decides which clients may use the clipboard.
 
   /**
    * @brief Timing of the clipboard service. Tests shorten these.
@@ -343,15 +331,7 @@ namespace clipboard {
     std::chrono::milliseconds silence_timeout {45000};  ///< A channel that receives nothing for this long is closed.
   };
 
-  /**
-   * @brief Access decision for a client certificate.
-   */
-  enum class access_e {
-    allowed,  ///< Paired, enabled and streaming.
-    disabled,  ///< Clipboard sharing is off, or the platform has no clipboard support.
-    unauthorized,  ///< Not a paired and enabled client.
-    not_streaming,  ///< Paired, but without an active stream.
-  };
+  using access_e = push_channel::access_e;  ///< Access decision for a client certificate.
 
   class session_t;
 

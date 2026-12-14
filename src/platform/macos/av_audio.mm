@@ -654,7 +654,24 @@ namespace platf {
   using namespace std::literals;
 
   BOOST_LOG(debug) << "Creating tap description for "sv << (int) channels << " channels (using stereo tap)"sv;
+  // Leave Sunshine's own output out of the tap. Sunshine plays a client's microphone into a device (microphone
+  // passthrough); a global tap would send that voice back to the client, and a muted tap would silence it.
   NSArray *excludeProcesses = @[];
+  AudioObjectPropertyAddress processAddress = {
+    .mSelector = kAudioHardwarePropertyTranslatePIDToProcessObject,
+    .mScope = kAudioObjectPropertyScopeGlobal,
+    .mElement = kAudioObjectPropertyElementMain
+  };
+  pid_t ownPid = getpid();
+  AudioObjectID ownProcess = kAudioObjectUnknown;
+  UInt32 processSize = sizeof(ownProcess);
+  OSStatus processStatus = AudioObjectGetPropertyData(kAudioObjectSystemObject, &processAddress, sizeof(ownPid), &ownPid, &processSize, &ownProcess);
+  if (processStatus == noErr && ownProcess != kAudioObjectUnknown) {
+    excludeProcesses = @[@(ownProcess)];
+    BOOST_LOG(debug) << "Core Audio tap: excluding Sunshine's own process object "sv << ownProcess;
+  } else {
+    BOOST_LOG(warning) << "Core Audio tap: cannot exclude Sunshine's own output ("sv << ca::Status(processStatus) << "); microphone passthrough may be heard in the stream"sv;
+  }
 
   // Always use stereo tap - it handles mono by duplicating to left/right channels
   CATapDescription *tapDescription = [[CATapDescription alloc] initStereoGlobalTapButExcludeProcesses:excludeProcesses];

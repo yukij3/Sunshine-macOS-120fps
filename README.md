@@ -59,9 +59,12 @@ This fork adds macOS host improvements on top of upstream Sunshine:
   streaming.
 * **Shared clipboard.** Copy and paste text, images, HTML and RTF between the Mac and Moonlight on Windows. It uses
   the existing Moonlight pairing: install the small companion on the PC, and there is nothing to configure.
+* **Microphone passthrough.** Apps on the Mac record the PC's microphone from a "Sunshine Microphone" input, sent by
+  the same companion over the same pairing.
 
-See [macOS upgrade](docs/macos_upgrade.md) for the details, measurements and a step-by-step install, and
-[Clipboard sharing](docs/clipboard.md) for the clipboard companion and its protocol.
+See [macOS upgrade](docs/macos_upgrade.md) for the details, measurements and a step-by-step install,
+[Clipboard sharing](docs/clipboard.md) for the clipboard companion and its protocol, and
+[Microphone passthrough](docs/microphone.md) for the virtual microphone and its protocol.
 
 ## ℹ️ About
 

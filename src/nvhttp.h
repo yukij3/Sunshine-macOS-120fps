@@ -29,6 +29,10 @@ namespace clipboard {
   class service_t;
 }  // namespace clipboard
 
+namespace microphone {
+  class service_t;
+}  // namespace microphone
+
 /**
  * @brief Contains all the functions and variables related to the nvhttp (GameStream) server.
  */
@@ -461,19 +465,21 @@ namespace nvhttp {
     bool authorize_client_certificate(std::string_view cert);
 
     /**
-     * @brief Create an HTTPS server with production client verification and the clipboard endpoints.
+     * @brief Create an HTTPS server with production client verification and the push channel endpoints.
      *
      * @param certificate_file Path to the server certificate PEM file.
      * @param private_key_file Path to the matching private key PEM file.
      * @param handler_scope Receives the scope runner that prevents destruction during callbacks.
      * @param service Clipboard service used by the endpoints.
+     * @param microphone_service Microphone service for `/actions/microphone`, or nullptr to leave it out.
      * @return HTTPS server ready for test endpoint configuration.
      */
     std::unique_ptr<SimpleWeb::ServerBase<SunshineHTTPS>> make_clipboard_https_server(
       const std::string &certificate_file,
       const std::string &private_key_file,
       std::shared_ptr<SimpleWeb::ScopeRunner> &handler_scope,
-      const std::shared_ptr<clipboard::service_t> &service
+      const std::shared_ptr<clipboard::service_t> &service,
+      const std::shared_ptr<microphone::service_t> &microphone_service = nullptr
     );
 
     /**

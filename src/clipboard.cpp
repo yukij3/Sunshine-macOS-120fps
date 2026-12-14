@@ -15,8 +15,6 @@
 #include <boost/algorithm/string/predicate.hpp>
 #include <boost/asio.hpp>
 #include <boost/asio/ssl.hpp>
-#include <openssl/ssl.h>
-#include <openssl/x509.h>
 
 // local includes
 #include "clipboard.h"
@@ -109,70 +107,6 @@ namespace clipboard {
       return buf.data();
     }
 
-    /**
-     * @brief Reason phrase for the HTTP status codes this module sends.
-     *
-     * @param code HTTP status code.
-     * @return Reason phrase.
-     */
-    std::string_view reason_phrase(int code) {
-      switch (code) {
-        case 400:
-          return "Bad Request"sv;
-        case 401:
-          return "Unauthorized"sv;
-        case 403:
-          return "Forbidden"sv;
-        case 404:
-          return "Not Found"sv;
-        case 409:
-          return "Conflict"sv;
-        default:
-          return "Service Unavailable"sv;
-      }
-    }
-
-    /**
-     * @brief Write an HTTP error response on a connection that was not upgraded, then close it.
-     *
-     * @param socket Connection; ownership is taken.
-     * @param code HTTP status code.
-     * @param message Plain-text body.
-     */
-    void reject(std::unique_ptr<nvhttp::SunshineHTTPS> socket, int code, std::string_view message) {
-      auto holder = std::make_shared<std::unique_ptr<nvhttp::SunshineHTTPS>>(std::move(socket));
-      auto text = std::make_shared<std::string>();
-      *text += "HTTP/1.1 " + std::to_string(code) + " " + std::string {reason_phrase(code)} + "\r\n";
-      *text += "Content-Type: text/plain; charset=utf-8\r\n";
-      *text += "Content-Length: " + std::to_string(message.size()) + "\r\n";
-      *text += "Connection: close\r\n\r\n";
-      *text += message;
-      asio::async_write(**holder, asio::buffer(*text), [holder, text](const boost::system::error_code &, std::size_t) {
-        boost::system::error_code ec;
-        (*holder)->lowest_layer().shutdown(asio::ip::tcp::socket::shutdown_both, ec);
-        (*holder)->lowest_layer().close(ec);
-      });
-    }
-
-    /**
-     * @brief Get the PEM of the certificate the TLS peer presented.
-     *
-     * @param ssl TLS connection.
-     * @return PEM text, or an empty string when the peer sent none.
-     */
-    std::string peer_certificate_pem(SSL *ssl) {
-      crypto::x509_t x509 {
-#if OPENSSL_VERSION_MAJOR >= 3
-        SSL_get1_peer_certificate(ssl)
-#else
-        SSL_get_peer_certificate(ssl)
-#endif
-      };
-      if (!x509) {
-        return {};
-      }
-      return crypto::pem(x509);
-    }
   }  // namespace
 
   std::size_t clip_t::total_bytes() const {
@@ -293,12 +227,7 @@ namespace clipboard {
   }
 
   std::string make_frame(frame_e type, std::string_view body) {
-    std::string out;
-    out.reserve(FRAME_HEADER_SIZE + body.size());
-    put_be<std::uint32_t>(out, static_cast<std::uint32_t>(body.size() + 1));
-    out.push_back(static_cast<char>(type));
-    out += body;
-    return out;
+    return push_channel::make_frame(static_cast<std::uint8_t>(type), body);
   }
 
   std::string encode_ack(std::uint64_t id, ack_e status) {
@@ -309,13 +238,7 @@ namespace clipboard {
   }
 
   std::optional<frame_header_t> parse_frame_header(std::string_view header, std::size_t max_body) {
-    reader_t r {header};
-    auto length = r.get<std::uint32_t>();
-    auto type = r.get<std::uint8_t>();
-    if (!length || !type || *length == 0 || *length - 1 > max_body) {
-      return std::nullopt;
-    }
-    return frame_header_t {*type, static_cast<std::size_t>(*length - 1)};
+    return push_channel::parse_frame_header(header, max_body);
   }
 
   sync_state_t::sync_state_t(board_t &board, std::size_t max_bytes):
@@ -445,7 +368,7 @@ namespace clipboard {
     void start() {
       last_rx = steady_clock::now();
       BOOST_LOG(info) << "clipboard: "sv << label() << " connected"sv;
-      send(std::make_shared<const std::string>("HTTP/1.1 101 Switching Protocols\r\nUpgrade: "s + std::string {UPGRADE_PROTOCOL} + "\r\nConnection: Upgrade\r\n\r\n"));
+      send(std::make_shared<const std::string>(push_channel::switching_protocols(UPGRADE_PROTOCOL)));
       arm_check();
       read_header();
     }
@@ -459,7 +382,7 @@ namespace clipboard {
     void refuse(int code, std::string_view message) {
       closed = true;
       timer.cancel();
-      reject(std::move(socket), code, message);
+      push_channel::reject(std::move(socket), code, message);
     }
 
     /**
@@ -775,27 +698,13 @@ namespace clipboard {
   }
 
   access_e service_t::check_access(const std::string &cert_pem, std::string *client_name) const {
-    if (!board || !policy.enabled || !policy.enabled()) {
-      return access_e::disabled;
-    }
-    auto name = policy.authorize ? policy.authorize(cert_pem) : std::nullopt;
-    if (!name) {
-      return access_e::unauthorized;
-    }
-    if (client_name) {
-      *client_name = *name;
-    }
-    if (!policy.streaming || !policy.streaming(cert_pem)) {
-      return access_e::not_streaming;
-    }
-    return access_e::allowed;
+    return push_channel::check_access(policy, board != nullptr, cert_pem, client_name);
   }
 
   void service_t::accept_upgrade(std::unique_ptr<nvhttp::SunshineHTTPS> &socket, const std::string &path, const std::string &upgrade) {
+    using push_channel::reject;
     auto sock = std::move(socket);
-    boost::system::error_code ec;
-    auto endpoint = sock->lowest_layer().remote_endpoint(ec);
-    auto peer = ec ? "unknown"s : endpoint.address().to_string();
+    auto peer = push_channel::remote_address(*sock);
 
     if (path != RESOURCE_PATH) {
       reject(std::move(sock), 404, "not found"sv);
@@ -805,7 +714,7 @@ namespace clipboard {
       reject(std::move(sock), 400, "unsupported upgrade protocol; expected "s + std::string {UPGRADE_PROTOCOL});
       return;
     }
-    auto cert_pem = peer_certificate_pem(sock->native_handle());
+    auto cert_pem = push_channel::peer_certificate_pem(sock->native_handle());
     if (cert_pem.empty()) {
       reject(std::move(sock), 401, "client certificate required"sv);
       return;

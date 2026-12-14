@@ -14,6 +14,7 @@ latency, correct colors, and a shared clipboard with Moonlight on Windows. Every
 | VideoToolbox property log, `MaxFrameDelayCount = 0` | A debug log shows exactly how each encoder session was configured. |
 | Privacy indicator kept out of the capture | Cherry-picked from upstream: the purple screen-recording dot does not appear in the stream. |
 | [Clipboard sharing](clipboard.md) | Copy and paste between the Mac and the Moonlight PC: text, images, HTML and RTF, both ways, secured by the existing Moonlight pairing. |
+| [Microphone passthrough](microphone.md) | Apps on the Mac record the PC's microphone from a "Sunshine Microphone" input, over the same pairing. The PC's microphone is open only while something records it. |
 | `scripts/build-install.sh` | Builds, signs with an identity you name, and installs `Sunshine.app`. |
 
 ### Measured
@@ -58,6 +59,8 @@ Requirements: macOS 15 or newer on Apple silicon, the build dependencies from [B
 5. Pair Moonlight as usual and set it to your display's resolution and refresh rate.
 6. For the shared clipboard, run `SunshineClipboard.exe` once on the Windows PC (see [Clipboard sharing](clipboard.md)).
    It installs itself and uses Moonlight's pairing; there is nothing to configure.
+7. For the microphone, install the Sunshine Microphone driver on the Mac (`tools/virtual-mic`, see
+   [Microphone passthrough](microphone.md)) and pick "Sunshine Microphone" as the input in the app on the Mac.
 
 ### Headless Macs and virtual displays: avoid HiDPI
 

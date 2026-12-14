@@ -82,6 +82,10 @@ namespace clipboard {
   class board_t;
 }  // namespace clipboard
 
+namespace microphone {
+  class output_t;
+}  // namespace microphone
+
 namespace platf {
   // Limited by bits in activeGamepadMask
   constexpr auto MAX_GAMEPADS = 16;  ///< Maximum number of simultaneously tracked gamepads.
@@ -1080,6 +1084,14 @@ namespace platf {
    * @return Clipboard implementation, or nullptr when this platform has none.
    */
   std::unique_ptr<clipboard::board_t> make_clipboard();
+
+  /**
+   * @brief Create the audio output that plays a paired client's microphone.
+   *
+   * @param device UID or name of the output device; empty for the Sunshine Microphone driver's feed device.
+   * @return Output implementation, or nullptr when this platform has none.
+   */
+  std::unique_ptr<microphone::output_t> make_microphone_output(const std::string &device);
 
   void restart();
 

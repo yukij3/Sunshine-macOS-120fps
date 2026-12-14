@@ -787,6 +787,69 @@ consent prompt for directory ACLs, so the Web UI shows setup steps for correctin
     </tr>
 </table>
 
+### mic_passthrough
+
+<table>
+    <tr>
+        <td>Description</td>
+        <td colspan="2">
+            Play the microphone of a paired client into the host while it streams. Apps on the host record it from
+            the "Sunshine Microphone" input of the driver in `tools/virtual-mic`.
+            <br>
+            Only a client whose certificate Sunshine trusts from pairing can use it, and only while that client has
+            an active stream. Clients connect on the GameStream HTTPS port (47984 by default), so no extra port is
+            opened. The client opens its microphone only while an app on the host records from Sunshine Microphone.
+            <br>
+            Moonlight does not send its microphone. On Windows, the clipboard companion in
+            `tools/clipboard-companion` sends it using Moonlight's existing pairing.
+            See [Microphone passthrough](microphone.md) for details.
+            @note{This option only applies when using macOS.}
+        </td>
+    </tr>
+    <tr>
+        <td>Default</td>
+        <td colspan="2">@code{}
+            enabled
+            @endcode</td>
+    </tr>
+    <tr>
+        <td>Example</td>
+        <td colspan="2">@code{}
+            mic_passthrough = disabled
+            @endcode</td>
+    </tr>
+</table>
+
+### mic_device
+
+<table>
+    <tr>
+        <td>Description</td>
+        <td colspan="2">
+            The output device that microphone passthrough plays into, by UID or name. Leave it empty to use the
+            hidden "Sunshine Microphone Feed" device of the Sunshine Microphone driver.
+            <br>
+            Another device, such as a loopback device, works without the driver: apps then record from that device's
+            input. The microphone goes to its first two channels, and the device must run at 48 kHz. With another
+            device the client sends audio whenever it is connected. Do not use the same device as
+            [audio_sink](#audio_sink).
+            @note{This option only applies when using macOS.}
+        </td>
+    </tr>
+    <tr>
+        <td>Default</td>
+        <td colspan="2">@code{}
+            Sunshine Microphone Feed
+            @endcode</td>
+    </tr>
+    <tr>
+        <td>Example</td>
+        <td colspan="2">@code{}
+            mic_device = BlackHole 16ch
+            @endcode</td>
+    </tr>
+</table>
+
 ### keybindings
 
 <table>

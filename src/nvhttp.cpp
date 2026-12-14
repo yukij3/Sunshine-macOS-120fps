@@ -32,6 +32,7 @@
 #include "globals.h"
 #include "httpcommon.h"
 #include "logging.h"
+#include "microphone.h"
 #include "network.h"
 #include "nvhttp.h"
 #include "platform/common.h"
@@ -1911,6 +1912,25 @@ namespace nvhttp {
     server.resource["^/actions/clipboard$"]["POST"] = set_clipboard;
   }
 
+  /**
+   * @brief Route upgrade requests for the microphone channel to its service; others go to the previous handler.
+   *
+   * @param server Server to configure; call after add_clipboard_endpoints().
+   * @param service Microphone service.
+   */
+  void add_microphone_endpoints(SimpleWeb::ServerBase<SunshineHTTPS> &server, const std::shared_ptr<microphone::service_t> &service) {
+    server.on_upgrade = [service, previous = server.on_upgrade](std::unique_ptr<SunshineHTTPS> &socket, req_https_t request) {
+      if (request->path == microphone::RESOURCE_PATH) {
+        auto it = request->header.find("Upgrade");
+        service->accept_upgrade(socket, request->path, it == request->header.end() ? std::string {} : it->second);
+      } else if (previous) {
+        previous(socket, request);
+      } else {
+        push_channel::reject(std::move(socket), 404, "not found"sv);
+      }
+    };
+  }
+
   void start() {
     platf::set_thread_name("nvhttp");
     auto shutdown_event = mail::man->event<bool>(mail::shutdown);
@@ -1972,6 +1992,23 @@ namespace nvhttp {
     clipboard_sync->start();
     add_clipboard_endpoints(https_server, clipboard_sync);
 
+    push_channel::policy_t microphone_policy;
+    microphone_policy.enabled = []() {
+      return config::input.mic_passthrough;
+    };
+    microphone_policy.authorize = [](const std::string &cert_pem) {
+      return authorized_client_name(cert_pem);
+    };
+    microphone_policy.streaming = [](const std::string &cert_pem) {
+      return rtsp_stream::has_active_session_for_cert(cert_pem);
+    };
+    auto microphone_passthrough = std::make_shared<microphone::service_t>(platf::make_microphone_output(config::input.mic_device), std::move(microphone_policy));
+    if (config::input.mic_passthrough && !microphone_passthrough->supported()) {
+      BOOST_LOG(info) << "Microphone passthrough is not supported on this platform"sv;
+    }
+    microphone_passthrough->start();
+    add_microphone_endpoints(https_server, microphone_passthrough);
+
     https_server.config.reuse_address = true;
     https_server.config.address = net::get_bind_address(address_family);
     https_server.config.port = port_https;
@@ -2017,6 +2054,7 @@ namespace nvhttp {
     // Before https_server and its io_context go away: no more posts to its connections.
     clipboard_sync->stop();
     clipboard_service.reset();
+    microphone_passthrough->stop();
   }
 
   void erase_all_clients() {
@@ -2160,7 +2198,8 @@ namespace nvhttp {
       const std::string &certificate_file,
       const std::string &private_key_file,
       std::shared_ptr<SimpleWeb::ScopeRunner> &handler_scope,
-      const std::shared_ptr<clipboard::service_t> &service
+      const std::shared_ptr<clipboard::service_t> &service,
+      const std::shared_ptr<microphone::service_t> &microphone_service
     ) {
       /**
        * @brief Expose the production HTTPS handler scope to clipboard tests.
@@ -2175,6 +2214,9 @@ namespace nvhttp {
       server->verify = verify_client_connection;
       server->on_verify_failed = respond_client_not_authorized;
       add_clipboard_endpoints(*server, service);
+      if (microphone_service) {
+        add_microphone_endpoints(*server, microphone_service);
+      }
       handler_scope = server->handler_runner;
       return server;
     }

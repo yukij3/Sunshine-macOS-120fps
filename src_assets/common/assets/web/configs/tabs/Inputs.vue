@@ -357,6 +357,23 @@ watch(
               v-model="config.clipboard_sync"
               default="true"
     ></Checkbox>
+
+    <!-- Microphone passthrough -->
+    <Checkbox v-if="platform === 'macos'"
+              class="mb-3"
+              id="mic_passthrough"
+              locale-prefix="config"
+              v-model="config.mic_passthrough"
+              default="true"
+    ></Checkbox>
+
+    <!-- Microphone passthrough output device -->
+    <div class="mb-3" v-if="platform === 'macos' && config.mic_passthrough !== 'disabled'">
+      <label for="mic_device" class="form-label">{{ $t('config.mic_device') }}</label>
+      <input type="text" class="form-control" id="mic_device" :placeholder="$t('config.mic_device_placeholder')"
+             v-model="config.mic_device" />
+      <div class="form-text">{{ $t('config.mic_device_desc') }}</div>
+    </div>
   </div>
 </template>
 
