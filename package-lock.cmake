@@ -80,6 +80,9 @@ CPMDeclarePackage(libvirtualhid
         # Windows compiles a source file from this submodule.
         GIT_SUBMODULES third-party/lizardbyte-common
         GIT_SUBMODULES_RECURSE FALSE
+        # macOS: make lone Control/Option/Command/Shift presses reach the HID system state.
+        # PATCHES takes every argument after it, so keep it last.
+        PATCHES "${PATCH_DIRECTORY}/libvirtualhid-macos-modifiers.patch"
 )
 
 # moonlight-common-c

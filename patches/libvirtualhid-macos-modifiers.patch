@@ -1,0 +1,25 @@
+--- a/src/platform/macos/macos_backend.cpp	2026-12-16 23:52:02
++++ b/src/platform/macos/macos_backend.cpp	2026-12-16 23:52:02
+@@ -649,12 +649,21 @@
+         }
+ 
+         std::lock_guard lock {state_->keyboard_mutex};
++
++        // Callers repeat held keys. A physical modifier never repeats: it reports one flags change per press.
++        ModifierFlags modifier_flags;
++        if (event.pressed && modifier_flags_for_key(*key, modifier_flags) && (state_->keyboard_flags & modifier_flags.device) != 0) {
++          return OperationStatus::success();
++        }
++
+         const auto keyboard_event = create_keyboard_event(*state_, *key, event.pressed);
+         if (!keyboard_event) {
+           return OperationStatus::failure(backend_failure, "create macOS keyboard event");
+         }
+ 
+-        CGEventPost(kCGSessionEventTap, keyboard_event);
++        // Post at the HID tap like the mouse does. Events posted at the session tap never update the HID
++        // system state, so a held modifier was missing there until a mouse event carried it, then stayed stuck.
++        CGEventPost(kCGHIDEventTap, keyboard_event);
+         CFRelease(keyboard_event);
+         return OperationStatus::success();
+       }
