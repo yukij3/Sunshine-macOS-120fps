@@ -1160,6 +1160,8 @@ consent prompt for directory ACLs, so the Web UI shows setup steps for correctin
             Info: Detected display: Monitor-1 (id: 2) connected: true
             @endcode
             You need to use the id value inside the parenthesis, e.g. `3`.
+            The id of a virtual display can change when the display is created again. To stream a virtual display,
+            leave this option empty and make it the main display.
             <br>
             <br>
             **Windows:**

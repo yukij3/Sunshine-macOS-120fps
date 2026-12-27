@@ -15,6 +15,8 @@ latency, correct colors, and a shared clipboard with Moonlight on Windows. Every
 | Privacy indicator kept out of the capture | Cherry-picked from upstream: the purple screen-recording dot does not appear in the stream. |
 | [Clipboard sharing](clipboard.md) | Copy and paste between the Mac and the Moonlight PC: text, images, HTML and RTF, both ways, secured by the existing Moonlight pairing. |
 | [Microphone passthrough](microphone.md) | Apps on the Mac record the PC's microphone from a "Sunshine Microphone" input, over the same pairing. The PC's microphone is open only while something records it. |
+| [Virtual display](virtual_display.md) | An optional virtual display takes the resolution and frame rate of each client that connects. |
+| [`prep-cmd-on-resume`](app_examples.md#prep-commands-on-resume) | An application's prep commands can run again when a client resumes it, so they can adapt the host to a second device. |
 | `scripts/build-install.sh` | Builds, signs with an identity you name, and installs `Sunshine.app`. |
 
 ### Measured
@@ -61,11 +63,15 @@ Requirements: macOS 15 or newer on Apple silicon, the build dependencies from [B
    It installs itself and uses Moonlight's pairing; there is nothing to configure.
 7. For the microphone, install the Sunshine Microphone driver on the Mac (`tools/virtual-mic`, see
    [Microphone passthrough](microphone.md)) and pick "Sunshine Microphone" as the input in the app on the Mac.
+8. To have the display follow the client's resolution, install the virtual display (`tools/virtual-display`, see
+   [Virtual display](virtual_display.md)).
 
 ### Headless Macs and virtual displays: avoid HiDPI
 
 On a Mac without a monitor, stream a virtual display set to the client's resolution and refresh rate, for example
-2560x1440 at 120 Hz. Use a **1x (non-HiDPI)** mode. With a HiDPI ("Retina") virtual display, ScreenCaptureKit
+2560x1440 at 120 Hz. [VDisplay](virtual_display.md) can do this for each client.
+
+Use a **1x (non-HiDPI)** mode. With a HiDPI ("Retina") virtual display, ScreenCaptureKit
 delivers at most 60 frames per second, whatever the display's refresh rate, so the stream cannot go above 60 fps.
 Check the mode in **System Settings > Displays**: the resolution list should show the plain 2560x1440 entry, not one
 marked as scaled or HiDPI.

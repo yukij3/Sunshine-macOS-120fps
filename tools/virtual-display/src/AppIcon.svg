@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <!-- VDisplay app icon: a monitor whose left half, the virtual display, is lit. -->
+  <defs>
+    <linearGradient id="body" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4E5663"/>
+      <stop offset="0.55" stop-color="#3A414B"/>
+      <stop offset="1" stop-color="#1F242B"/>
+    </linearGradient>
+    <linearGradient id="sheen" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.10"/>
+      <stop offset="0.45" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="uv" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#B49CFF"/>
+      <stop offset="0.5" stop-color="#9A7BFF"/>
+      <stop offset="1" stop-color="#6A4BF0"/>
+    </linearGradient>
+    <linearGradient id="metal" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8A94A3"/>
+      <stop offset="1" stop-color="#4A525E"/>
+    </linearGradient>
+    <linearGradient id="gloss" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.22"/>
+      <stop offset="0.5" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="12" stdDeviation="14" flood-color="#000" flood-opacity="0.35"/>
+    </filter>
+    <filter id="bloom" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="38"/>
+    </filter>
+    <clipPath id="screen"><rect x="232" y="282" width="560" height="315" rx="10"/></clipPath>
+  </defs>
+
+  <!-- body -->
+  <g filter="url(#shadow)">
+    <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#body)"/>
+  </g>
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#sheen)"/>
+  <rect x="101.5" y="101.5" width="821" height="821" rx="183.5" fill="none" stroke="#FFFFFF" stroke-opacity="0.12" stroke-width="3"/>
+
+  <!-- ultraviolet bloom behind the lit half -->
+  <rect x="226" y="276" width="262" height="280" rx="40" fill="#7A5CFF" opacity="0.8" filter="url(#bloom)"/>
+
+  <!-- stand -->
+  <path d="M472 618 L552 618 L566 706 L458 706 Z" fill="url(#metal)"/>
+  <rect x="382" y="700" width="260" height="26" rx="13" fill="url(#metal)"/>
+  <rect x="382" y="700" width="260" height="4" rx="2" fill="#FFFFFF" opacity="0.25"/>
+
+  <!-- bezel -->
+  <rect x="212" y="262" width="600" height="355" rx="26" fill="#0D1015"/>
+  <rect x="213.5" y="263.5" width="597" height="352" rx="24.5" fill="none" stroke="#6B7482" stroke-width="3"/>
+
+  <!-- screen: dark right half, lit left half (8:9) -->
+  <g clip-path="url(#screen)">
+    <rect x="232" y="282" width="560" height="315" fill="#141922"/>
+    <g stroke="#2A313C" stroke-width="2">
+      <line x1="512" y1="345" x2="792" y2="345"/>
+      <line x1="512" y1="408" x2="792" y2="408"/>
+      <line x1="512" y1="471" x2="792" y2="471"/>
+      <line x1="512" y1="534" x2="792" y2="534"/>
+      <line x1="582" y1="282" x2="582" y2="597"/>
+      <line x1="652" y1="282" x2="652" y2="597"/>
+      <line x1="722" y1="282" x2="722" y2="597"/>
+    </g>
+    <rect x="232" y="282" width="280" height="315" fill="url(#uv)"/>
+    <rect x="232" y="282" width="280" height="315" fill="url(#gloss)"/>
+    <rect x="509" y="282" width="6" height="315" fill="#E6DEFF"/>
+  </g>
+</svg>
