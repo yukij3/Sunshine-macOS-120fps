@@ -79,6 +79,7 @@ namespace proc {
     bool auto_detach;  ///< Whether the process should detach automatically.
     bool wait_all;  ///< Whether Sunshine waits for all child processes.
     std::chrono::seconds exit_timeout;  ///< Exit timeout.
+    bool prep_on_resume {false};  ///< Whether prep `do` commands run again when a client resumes the running app.
   };
 
   /**
@@ -111,6 +112,15 @@ namespace proc {
      * @return Process exit code or launch error status.
      */
     int execute(int app_id, std::shared_ptr<rtsp_stream::launch_session_t> launch_session);
+
+    /**
+     * @brief Run the running application's prep `do` commands again for a resuming client.
+     *
+     * Does nothing unless the application enables `prep-cmd-on-resume`. Failures are only logged.
+     *
+     * @param launch_session Session of the resuming client.
+     */
+    void resume(const rtsp_stream::launch_session_t &launch_session);
 
     /**
      * @return `_app_id` if a process is running, otherwise returns `0`
@@ -171,6 +181,22 @@ namespace proc {
 
   private:
     int _app_id;
+
+    /**
+     * @brief Export the running application and the client's stream settings to `_env`.
+     *
+     * @param launch_session Session whose settings are exported.
+     */
+    void set_session_env(const rtsp_stream::launch_session_t &launch_session);
+
+    /**
+     * @brief Run one prep `do` command and wait for it.
+     *
+     * @param cmd Prep command to run.
+     * @param ec Launch or wait error.
+     * @return True if the command succeeded or its failure is allowed.
+     */
+    bool run_do_cmd(const cmd_t &cmd, std::error_code &ec);
 
     boost::process::v1::environment _env;
     std::vector<ctx_t> _apps;

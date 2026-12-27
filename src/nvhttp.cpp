@@ -1653,6 +1653,14 @@ namespace nvhttp {
       return;
     }
 
+    // Another client may have a different resolution than the one that launched the app.
+    // Leave the host alone while someone else is still streaming.
+    if (no_active_sessions) {
+      proc::proc.resume(*launch_session);
+    } else {
+      BOOST_LOG(info) << "Another session is still active, not running prep commands on resume"sv;
+    }
+
     tree.put("root.<xmlattr>.status_code", 200);
     tree.put(
       "root.sessionUrl0",

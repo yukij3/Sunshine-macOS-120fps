@@ -328,6 +328,18 @@ unmaintained and do not support newer Mutter features such as HDR and VRR.
 | Do        | @code{}sh -c "displayplacer \"id:<screenId> res:${SUNSHINE_CLIENT_WIDTH}x${SUNSHINE_CLIENT_HEIGHT} hz:${SUNSHINE_CLIENT_FPS} scaling:on origin:(0,0) degree:0\""@endcode |
 | Undo      | @code{}displayplacer "id:<screenId> res:3840x2160 hz:120 scaling:on origin:(0,0) degree:0"@endcode                                                                       |
 
+###### VDisplay
+
+This fork includes a virtual display that takes the client's resolution and frame rate. See
+[Virtual display](virtual_display.md) for the setup.
+
+| Prep Step | Command                                                                                          |
+|-----------|--------------------------------------------------------------------------------------------------|
+| Do        | @code{}$(HOME)/Applications/VDisplay.app/Contents/Resources/vdisplay-for-client.sh@endcode       |
+| Undo      |                                                                                                  |
+
+Set `prep-cmd-on-resume` as well (see [Prep Commands on Resume](#prep-commands-on-resume)).
+
 ##### Windows
 Sunshine has built-in support for changing the resolution and refresh rate on Windows. If you prefer to use a
 third-party tool, you can use *QRes* as an example.
@@ -342,6 +354,31 @@ third-party tool, you can use *QRes* as an example.
 |-----------|---------------------------------------------------------------------------------------------------------------------------|
 | Do        | @code{}cmd /C "FullPath\qres.exe /x:%SUNSHINE_CLIENT_WIDTH% /y:%SUNSHINE_CLIENT_HEIGHT% /r:%SUNSHINE_CLIENT_FPS%"@endcode |
 | Undo      | @code{}FullPath\qres.exe /x:3840 /y:2160 /r:120@endcode                                                                   |
+
+#### Prep Commands on Resume
+
+Prep commands run when an application is launched. When a client reconnects to an application that is still running,
+they do not run again, so a second device gets the settings made for the first one. Set `prep-cmd-on-resume` to `true`
+for the application in `apps.json` to run its `do` commands again on resume, with the `SUNSHINE_CLIENT_*` variables of
+the resuming client:
+
+```json
+{
+  "name": "Desktop",
+  "image-path": "desktop.png",
+  "prep-cmd": [
+    {
+      "do": "/path/to/set-resolution.sh",
+      "undo": ""
+    }
+  ],
+  "prep-cmd-on-resume": true
+}
+```
+
+The default is `false`. The commands include the global prep commands, unless the application excludes them. They run
+only when no other client is streaming. If one fails on resume, the failure is logged and the client still connects.
+The `undo` commands run once, when the application ends, so `do` commands must be safe to run more than once.
 
 ### Additional Considerations
 

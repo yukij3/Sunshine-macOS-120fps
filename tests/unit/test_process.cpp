@@ -171,6 +171,52 @@ TEST(ProcessTest, PrepLaunchErrorsAbortDesktopLaunch) {
   EXPECT_EQ(process.running(), 0);
 }
 
+#ifndef _WIN32
+TEST(ProcessTest, PrepCommandsFollowTheResumingClientOnlyWhenEnabled) {
+  const auto dir = fs::temp_directory_path() / std::format("sunshine-prep-resume-{}", getpid());
+  fs::create_directories(dir);
+  const auto cleanup_dir = util::fail_guard([&dir]() {
+    fs::remove_all(dir);
+  });
+  const auto script = dir / "prep.sh";
+  std::ofstream(script) << "echo \"${SUNSHINE_CLIENT_WIDTH}x${SUNSHINE_CLIENT_HEIGHT}@${SUNSHINE_CLIENT_FPS}\" >> \"$1\"\n"
+                        << "test \"$SUNSHINE_CLIENT_WIDTH\" = 1920\n";  // fails for the second client
+
+  for (const bool enabled : {false, true}) {
+    const auto out = dir / (enabled ? "enabled" : "disabled");
+    proc::ctx_t app {};
+    app.id = "42";
+    app.name = "Desktop";
+    app.working_dir = dir.string();
+    app.prep_on_resume = enabled;
+    app.prep_cmds.emplace_back(std::format("/bin/sh {} {}", script.string(), out.string()), "", false);
+    boost::process::v1::environment env = boost::this_process::environment();
+    proc::proc_t process(std::move(env), {std::move(app)});
+    const auto cleanup = util::fail_guard([&process]() {
+      process.terminate();
+    });
+
+    auto first = std::make_shared<rtsp_stream::launch_session_t>();
+    first->width = 1920;
+    first->height = 1010;
+    first->fps = 60;
+    ASSERT_EQ(process.execute(42, first), 0);
+
+    rtsp_stream::launch_session_t second {};
+    second.width = 2560;
+    second.height = 1440;
+    second.fps = 120;
+    process.resume(second);
+
+    std::ifstream file(out);
+    const std::string lines {std::istreambuf_iterator<char>(file), {}};
+    EXPECT_EQ(lines, enabled ? "1920x1010@60\n2560x1440@120\n" : "1920x1010@60\n");
+    // A prep command that fails on resume leaves the application running.
+    EXPECT_EQ(process.running(), 42);
+  }
+}
+#endif
+
 #ifdef _WIN32
 TEST(ProcessTest, ExpandsEnvironmentNamesWithoutChangingTheirCase) {
   auto env = boost::this_process::environment();

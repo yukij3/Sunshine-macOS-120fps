@@ -1096,6 +1096,7 @@ namespace confighttp {
       // List of keys to convert to boolean
       const std::vector<std::string> boolean_keys = {
         "exclude-global-prep-cmd",
+        "prep-cmd-on-resume",
         "elevated",
         "auto-detach",
         "wait-all"
@@ -1217,6 +1218,7 @@ namespace confighttp {
                                      "prep-cmd",
                                      "detached",
                                      "exclude-global-prep-cmd",
+                                     "prep-cmd-on-resume",
                                      "elevated",
                                      "auto-detach",
                                      "wait-all",
