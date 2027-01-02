@@ -1,6 +1,6 @@
 # Clipboard sharing
 
-Sunshine on macOS can share the clipboard with a paired client while it streams. Copy on one side, paste on the
+Sunshine on macOS and Windows can share the clipboard with a paired client while it streams. Copy on one side, paste on the
 other: plain text, images (PNG), HTML and RTF, in both directions, up to 32 MB per copy. Files are not shared.
 
 Moonlight itself has no clipboard support. On Windows, a small companion program adds it without any setup of its own:
@@ -28,13 +28,14 @@ clipboard.
 ## How it works
 
 ```
- Windows PC                                          Sunshine host (macOS)
+ Windows PC                                          Sunshine host (macOS or Windows)
  Moonlight  --- pairing (once) ---------------------> trusts Moonlight's client certificate
  SunshineClipboard.exe                               nvhttp HTTPS port (47984)
    reads Moonlight's certificate,                      TLS client verification: paired clients only
    key and pinned host certificate                     GET /actions/clipboard + Upgrade -> 101
    connects while the stream window is open  <==== clipboard frames, both directions ====>
-   clipboard listener (no polling)                   NSPasteboard change count, polled every 250 ms
+   clipboard listener (no polling)                   macOS: NSPasteboard change count, polled every 250 ms
+                                                     Windows: clipboard listener (no polling)
                                                      only while a client is connected
 ```
 
@@ -56,13 +57,15 @@ clipboard.
   until a stream is open.
 - **Loops and echoes.** Each side records the change produced by its own write and ignores it, and keeps a hash
   of the content it last sent or applied, so the same content is never sent back. A local change waits a short
-  settle delay before it is read (40 ms on the host, 60 ms on Windows) so apps that write in several steps can
+  settle delay before it is read (40 ms on the host, 60 ms in the companion) so apps that write in several steps can
   finish. If a clip arrives while a local copy is pending, the local copy wins.
 - **What is sent.** Only the first clipboard item. An image only when it is the primary content (not the picture
   Office adds to a text selection, nor the icon of a copied file). Copies marked transient or auto-generated
   (`org.nspasteboard.*`) are skipped. Copies marked as passwords (`org.nspasteboard.ConcealedType` on macOS,
   `ExcludeClipboardContentFromMonitorProcessing` / `CanIncludeInClipboardHistory = 0` on Windows) are sent with a
-  concealed flag, and the receiver marks them the same way so they stay out of clipboard history.
+  concealed flag, and the receiver marks them the same way so they stay out of clipboard history. Windows has no
+  separate mark for transient copies. Apps use the same marks as for passwords, and the older
+  `Clipboard Viewer Ignore`, so a Windows host sends all of these as concealed and skips none.
 - **On connect.** If the PC clipboard changed while disconnected (for example, you copied something and then
   started the stream), the companion sends it right after connecting. Changes made on the host while no client
   was connected are not sent.
@@ -75,6 +78,30 @@ reads the data once per change, logs the current setting when a client connects
 (`clipboard: pasteboard access: ...`), and stops reading if access is denied. If the alert ever appears, allow it,
 and set Sunshine to *Allow* under **System Settings > Privacy & Security > Paste from Other Apps**. The permission is
 tied to the app's code signature, so sign every build with the same identity.
+
+### Windows hosts
+
+The installed Sunshine service runs as SYSTEM, in the session that owns the screen. Each Windows session has its own
+clipboard, and SYSTEM could use it at any time, so Sunshine checks before every read and every write that:
+
+- the session is the active one and a user is logged on to it,
+- the session is not locked,
+- the user's desktop receives the input, not the logon screen or a User Account Control prompt.
+
+If one of these is not the case, or Windows does not answer, nothing is read or written. A clip from the client is
+then answered with *failed*, and a local copy is not sent later either. The log names the reason, for example
+`clipboard: the session is locked, a received copy is not written`. When another user's session comes to the front, the
+service restarts Sunshine in that session. The stream and its clipboard channel end, and nothing is carried over.
+
+| Format | Read from | Written as |
+|--------|-----------|------------|
+| Text | `CF_UNICODETEXT` | `CF_UNICODETEXT` with CR LF line ends |
+| PNG | `PNG`, or else a bitmap (`CF_DIBV5`, `CF_DIB`) | `PNG`, and `CF_DIB` on white for apps that do not read PNG |
+| HTML | `HTML Format` | `HTML Format` |
+| RTF | `Rich Text Format` | `Rich Text Format` |
+
+An app that keeps the clipboard open for longer than half a second makes a read or a write fail. Sunshine uses no
+keyboard or message hooks for the clipboard. It owns a hidden window that Windows notifies of changes.
 
 ## Apollo and Artemis
 

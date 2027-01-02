@@ -235,12 +235,30 @@ namespace clipboard {
     virtual bool write(const clip_t &clip) = 0;
 
     /**
-     * @brief Describe the platform's clipboard access policy for logs.
+     * @brief Describe the platform's clipboard access policy for logs. Called from any thread.
      *
      * @return Free-form description, empty when there is nothing to report.
      */
     virtual std::string describe_access() {
       return {};
+    }
+
+    /**
+     * @brief Start reporting changes, on platforms that announce them.
+     *
+     * The change counter is then checked only after a report. Without support it is polled.
+     *
+     * @param changed Called from any thread when the change counter may have moved.
+     * @return True when changes are reported until stop_watching().
+     */
+    virtual bool start_watching([[maybe_unused]] std::function<void()> changed) {
+      return false;
+    }
+
+    /**
+     * @brief Stop reporting changes. No callback runs after this returns.
+     */
+    virtual void stop_watching() {
     }
   };
 
@@ -324,7 +342,7 @@ namespace clipboard {
    * @brief Timing of the clipboard service. Tests shorten these.
    */
   struct timing_t {
-    std::chrono::milliseconds poll_interval {250};  ///< How often the local change counter is checked while a channel is open.
+    std::chrono::milliseconds poll_interval {250};  ///< How often the local change counter is checked while a channel is open and the platform does not report changes.
     std::chrono::milliseconds settle_delay {40};  ///< Wait after a local change before reading it.
     std::chrono::milliseconds empty_retry_delay {150};  ///< Wait before reading again when the clipboard was empty.
     std::chrono::milliseconds check_interval {5000};  ///< How often each channel re-checks its authorization and liveness.
@@ -338,8 +356,9 @@ namespace clipboard {
   /**
    * @brief Clipboard sharing service: one platform clipboard, any number of push channels.
    *
-   * Platform clipboard access happens on the service's own thread. The clipboard is polled only
+   * Platform clipboard access happens on the service's own thread. The clipboard is watched only
    * while at least one channel is open, so the service costs nothing while no client is connected.
+   * Platforms that report changes are not polled.
    */
   class service_t: public std::enable_shared_from_this<service_t> {
   public:
@@ -438,6 +457,21 @@ namespace clipboard {
     void run();
 
     /**
+     * @brief Ask the platform to report changes, and start watching from the current content. Runs on the worker.
+     */
+    void watch();
+
+    /**
+     * @brief Stop the platform's change reports. Runs on the worker.
+     */
+    void unwatch();
+
+    /**
+     * @brief Have the worker check the change counter now.
+     */
+    void check_soon();
+
+    /**
      * @brief Called on the worker when a local change has been captured.
      *
      * @param clip Content to send.
@@ -472,12 +506,14 @@ namespace clipboard {
     policy_t policy;  ///< Access policy.
     timing_t timing;  ///< Intervals.
     std::optional<sync_state_t> state;  ///< Loop suppression; used on the worker thread only.
+    bool watching = false;  ///< The platform reports changes, so nothing is polled; used on the worker thread only.
 
     mutable std::mutex mutex;  ///< Guards everything below.
     std::condition_variable cv;  ///< Wakes the worker.
     std::deque<std::function<void()>> tasks;  ///< Work for the worker thread.
     std::vector<std::weak_ptr<session_t>> sessions;  ///< Open channels.
-    bool active = false;  ///< Polling is on (at least one channel is open).
+    bool active = false;  ///< The clipboard is watched (at least one channel is open).
+    bool changed = false;  ///< The platform reported a change that was not checked yet.
     bool stopping = false;  ///< stop() was called.
     bool started = false;  ///< start() was called.
     std::thread worker;  ///< Thread that owns the platform clipboard.

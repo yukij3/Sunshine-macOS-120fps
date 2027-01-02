@@ -442,6 +442,9 @@ brew uninstall sunshine
 > Sunshine supports ARM64 on Windows; however, this should be considered experimental. This version does not properly
 > support GPU scheduling and any hardware acceleration.
 
+See [Windows host](windows_host.md) for what this fork adds on Windows, the drivers involved, and how to remove
+everything again.
+
 #### Installer (recommended)
 
 > [!CAUTION]
@@ -454,6 +457,11 @@ brew uninstall sunshine
    |-----------------------|----------------------------------------------------------------------------------------------------------------------------------------------|
    | AMD64/x64 (Intel/AMD) | [Sunshine-Windows-AMD64-installer.msi](https://github.com/SunshineStream/Sunshine/releases/latest/download/Sunshine-Windows-AMD64-installer.msi) |
    | ARM64                 | [Sunshine-Windows-ARM64-installer.msi](https://github.com/SunshineStream/Sunshine/releases/latest/download/Sunshine-Windows-ARM64-installer.msi) |
+
+> [!NOTE]
+> The installer and the executables of this fork are not signed. Windows SmartScreen warns about an unknown publisher
+> when you open a downloaded installer: choose **More info**, then **Run anyway**. The User Account Control prompt also
+> says *Unknown publisher*.
 
 > [!TIP]
 > Installer logs can be found in the following directory:

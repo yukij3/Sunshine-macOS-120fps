@@ -1,7 +1,8 @@
 # Trackpad gestures
 
 A Mac client can send its trackpad to a Mac host as real gestures: smooth scrolling with phases and momentum, pinch,
-rotate, smart zoom, and the multi-finger swipes behind Mission Control and Spaces. Standard GameStream input has only
+rotate, smart zoom, and the multi-finger swipes behind Mission Control and Spaces. A Windows host plays the gestures
+that Windows has an equivalent for (see [Windows hosts](#windows-hosts)). Standard GameStream input has only
 wheel deltas, so this uses a push channel next to the clipboard (docs/clipboard.md) and microphone channels.
 
 Clients without the channel (official Moonlight on any system) keep the standard wheel packets. Nothing changes for them.
@@ -48,3 +49,33 @@ big-endian. Unknown types are skipped, and extra bytes after a known body are ig
   latest progress) and never drops began, ended or cancelled.
 - One channel per client certificate; a new one replaces the old one. PING every 15 s, closed after 45 s of silence.
 - Host option `trackpad_gestures` (default enabled). Input obeys the same permission as the mouse.
+
+## Windows hosts
+
+A Windows host offers scroll, magnify and swipe. It does not offer rotate and smart zoom, because Windows apps have no
+common input for them.
+
+| Gesture | Input on the host |
+|---|---|
+| Scroll, with momentum | Mouse wheel in fine steps, vertical and horizontal. 60 points are one notch. With `high_resolution_scrolling = disabled`, whole notches only. |
+| Magnify | Mouse wheel with Ctrl held, which zooms in browsers, Office, Explorer and most editors. One notch stands for 10 %. |
+| Horizontal swipe | Previous or next virtual desktop (Ctrl+Win+Left, Ctrl+Win+Right) |
+| Vertical swipe up | Task View (Win+Tab) |
+| Vertical swipe down | Closes Task View, or else shows the desktop (Win+D) |
+| Pinch swipe, fingers spreading | Shows the desktop (Win+D) |
+| Pinch swipe, fingers closing | Start menu (Win) |
+
+- Swipes act when they end. Windows cannot follow the fingers, and a cancelled swipe does nothing.
+- Ctrl is the only key that is held during a gesture, from the first zoom step of a pinch to its end. It is released
+  when the pinch ends or is cancelled, the channel closes, or the client goes quiet for 500 ms. The shortcuts are
+  pressed and released in one step.
+- A shortcut is not pressed while another modifier key is held, since it would mean something else. Without
+  `keyboard = enabled`, swipes are not offered.
+- Windows does not pass input from Sunshine to a User Account Control prompt or to the lock screen unless Sunshine runs
+  as the installed service.
+
+The input is made with `SendInput`, like the rest of Sunshine's mouse and keyboard input without the Virtual HID
+Broker. No driver and no hook is involved. Windows 10 and the released versions of Windows 11 have no documented way
+for a program to create touchpad contacts without a driver: `CreateSyntheticPointerDevice` accepts only touch and pen.
+Microsoft describes touchpad injection (`CreateSyntheticPointerDevice2`, `InjectTouchpadAction`) in pre-release
+documentation for Windows 11, so a later version may use it there.

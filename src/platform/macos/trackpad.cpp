@@ -65,10 +65,6 @@ namespace platf::trackpad_input {
     /// Mouse Fix uses: light flicks turn the page, and short slow drags fall back.
     constexpr double SCROLL_GESTURE_SCALE = 1.67;
 
-    /// Speed in progress per second from which fingers moving back mean that the swipe is called off. Fingers held
-    /// still report up to about 0.3, a flick 2 and more.
-    constexpr double SWIPE_RETURN_VELOCITY = 0.5;
-
     /**
      * @brief Release a CoreFoundation object.
      */
@@ -296,16 +292,6 @@ namespace platf::trackpad_input {
     return options;
   }
 
-  std::int32_t point_accumulator_t::add(double delta) {
-    if (delta * remainder < 0) {
-      remainder = 0;
-    }
-    remainder += delta;
-    const auto whole = std::trunc(remainder);
-    remainder -= whole;
-    return static_cast<std::int32_t>(whole);
-  }
-
   injector_t::injector_t(options_t options):
       options {std::move(options)} {
   }
@@ -377,7 +363,7 @@ namespace platf::trackpad_input {
     auto swipe = event;
     // The Dock completes every swipe that ends, in the direction of its progress, and uses the velocity only for the
     // speed of the animation. A trackpad reports cancelled when the fingers were moving back.
-    if (swipe.phase == phase_e::ended && swipe.progress * swipe.velocity < 0 && std::abs(swipe.velocity) >= SWIPE_RETURN_VELOCITY) {
+    if (swipe.phase == phase_e::ended && released_moving_back(swipe)) {
       swipe.phase = phase_e::cancelled;
     }
 

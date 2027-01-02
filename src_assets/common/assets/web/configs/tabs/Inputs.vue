@@ -350,7 +350,7 @@ watch(
     ></Checkbox>
 
     <!-- Clipboard sharing -->
-    <Checkbox v-if="platform === 'macos'"
+    <Checkbox v-if="platform === 'macos' || platform === 'windows'"
               class="mb-3"
               id="clipboard_sync"
               locale-prefix="config"
@@ -359,27 +359,30 @@ watch(
     ></Checkbox>
 
     <!-- Microphone passthrough -->
-    <Checkbox v-if="platform === 'macos'"
+    <Checkbox v-if="platform === 'macos' || platform === 'windows'"
               class="mb-3"
               id="mic_passthrough"
               locale-prefix="config"
+              :desc="platform === 'windows' ? 'config.mic_passthrough_desc_windows' : undefined"
               v-model="config.mic_passthrough"
               default="true"
     ></Checkbox>
 
     <!-- Microphone passthrough output device -->
-    <div class="mb-3" v-if="platform === 'macos' && config.mic_passthrough !== 'disabled'">
+    <div class="mb-3" v-if="(platform === 'macos' || platform === 'windows') && config.mic_passthrough !== 'disabled'">
       <label for="mic_device" class="form-label">{{ $t('config.mic_device') }}</label>
-      <input type="text" class="form-control" id="mic_device" :placeholder="$t('config.mic_device_placeholder')"
+      <input type="text" class="form-control" id="mic_device"
+             :placeholder="$t(platform === 'windows' ? 'config.mic_device_placeholder_windows' : 'config.mic_device_placeholder')"
              v-model="config.mic_device" />
-      <div class="form-text">{{ $t('config.mic_device_desc') }}</div>
+      <div class="form-text">{{ $t(platform === 'windows' ? 'config.mic_device_desc_windows' : 'config.mic_device_desc') }}</div>
     </div>
 
     <!-- Trackpad gestures -->
-    <Checkbox v-if="platform === 'macos' && config.mouse === 'enabled'"
+    <Checkbox v-if="(platform === 'macos' || platform === 'windows') && config.mouse === 'enabled'"
               class="mb-3"
               id="trackpad_gestures"
               locale-prefix="config"
+              :desc="platform === 'windows' ? 'config.trackpad_gestures_desc_windows' : undefined"
               v-model="config.trackpad_gestures"
               default="true"
     ></Checkbox>
