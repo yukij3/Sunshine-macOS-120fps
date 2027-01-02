@@ -365,6 +365,13 @@ namespace {
     clip_t clip;
     clip.set(format_e::text, "x");
     EXPECT_FALSE(board->write(clip));
+    // The session is locked while the board waits for the other app.
+    std::thread locker {[this]() {
+      std::this_thread::sleep_for(100ms);
+      access = access_e::locked;
+    }};
+    EXPECT_EQ(board->read().status, status_e::ignored);
+    locker.join();
     release.set_value();
     holder.join();
     EXPECT_TRUE(paste(CF_UNICODETEXT).starts_with(unicode(L"busy")));

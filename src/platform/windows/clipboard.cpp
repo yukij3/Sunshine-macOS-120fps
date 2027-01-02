@@ -154,8 +154,7 @@ namespace platf::win_clipboard {
      * @brief What was found on the clipboard, before conversion.
      */
     struct raw_t {
-      bool opened = false;  ///< The clipboard could be opened.
-      bool empty = true;  ///< It holds no formats.
+      bool empty = true;  ///< It holds no formats, or could not be opened.
       bool concealed = false;  ///< An app marked the content as a secret.
       std::optional<std::string> text;  ///< CF_UNICODETEXT bytes.
       std::optional<std::string> png;  ///< PNG file.
@@ -480,17 +479,12 @@ namespace platf::win_clipboard {
 
       read_result_t read() override {
         read_result_t result;
-        if (!allowed("a local copy is not read"sv)) {
-          result.status = read_result_t::status_e::ignored;
-          return result;
-        }
         raw_t raw;
-        with_open_clipboard([&raw]() {
-          raw.opened = true;
+        const auto outcome = with_open_clipboard("a local copy is not read"sv, [&raw]() {
           read_open_clipboard(raw);
         });
-        if (!raw.opened) {
-          BOOST_LOG(warning) << "clipboard: another app keeps the clipboard open, a local copy is not read"sv;
+        if (outcome == open_e::refused) {
+          result.status = read_result_t::status_e::ignored;
           return result;
         }
         if (raw.empty) {
@@ -532,9 +526,6 @@ namespace platf::win_clipboard {
       }
 
       bool write(const clipboard::clip_t &clip) override {
-        if (!allowed("a received copy is not written"sv)) {
-          return false;
-        }
         // Converted before the clipboard is opened, so that it is open only for a moment.
         std::vector<std::pair<UINT, std::string>> content;
         const auto &known = formats();
@@ -561,16 +552,11 @@ namespace platf::win_clipboard {
           return false;
         }
 
-        bool opened = false;
         bool written = false;
-        with_open_clipboard([&]() {
-          opened = true;
+        with_open_clipboard("a received copy is not written"sv, [&]() {
           written = write_open_clipboard(content, clip.concealed);
           own_count = GetClipboardSequenceNumber();
         });
-        if (!opened) {
-          BOOST_LOG(warning) << "clipboard: another app keeps the clipboard open, a received copy is not written"sv;
-        }
         return written;
       }
 
@@ -603,31 +589,33 @@ namespace platf::win_clipboard {
 
     private:
       /**
-       * @brief Check the access and log a refusal.
-       *
-       * @param consequence What does not happen without access.
-       * @return True when the clipboard may be used.
+       * @brief Outcome of with_open_clipboard().
        */
-      bool allowed(std::string_view consequence) const {
-        const auto now = access();
-        if (now != access_e::allowed) {
-          BOOST_LOG(info) << "clipboard: "sv << describe(now) << ", "sv << consequence;
-        }
-        return now == access_e::allowed;
-      }
+      enum class open_e {
+        done,  ///< The task ran.
+        refused,  ///< The clipboard may not be used now.
+        busy,  ///< Another app kept it open.
+      };
 
       /**
        * @brief Open the clipboard on the window's thread, run a task and close it.
        *
        * Another app may hold the clipboard open for a moment, so it is tried for half a second. The wait is on the
-       * calling thread: the window has to keep answering messages.
+       * calling thread: the window has to keep answering messages. The session can be locked during that time, so the
+       * access is checked before every attempt.
        *
-       * @param task Work to do while the clipboard is open. It does not run when the clipboard cannot be opened.
+       * @param consequence What does not happen when the task does not run, for logs.
+       * @param task Work to do while the clipboard is open.
+       * @return Outcome.
        */
-      void with_open_clipboard(const std::function<void()> &task) {
+      open_e with_open_clipboard(std::string_view consequence, const std::function<void()> &task) {
         for (int attempt = 0; attempt < OPEN_ATTEMPTS; ++attempt) {
           if (attempt > 0) {
             std::this_thread::sleep_for(OPEN_RETRY_DELAY);
+          }
+          if (const auto now = access(); now != access_e::allowed) {
+            BOOST_LOG(info) << "clipboard: "sv << describe(now) << ", "sv << consequence;
+            return open_e::refused;
           }
           bool opened = false;
           const auto ran = window.run([this, &task, &opened]() {
@@ -637,10 +625,15 @@ namespace platf::win_clipboard {
               CloseClipboard();
             }
           });
-          if (!ran || opened) {
-            return;
+          if (opened) {
+            return open_e::done;
+          }
+          if (!ran) {
+            break;
           }
         }
+        BOOST_LOG(warning) << "clipboard: another app keeps the clipboard open, "sv << consequence;
+        return open_e::busy;
       }
 
       /**
