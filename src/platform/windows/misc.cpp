@@ -57,7 +57,6 @@
 #include "src/entry_handler.h"
 #include "src/globals.h"
 #include "src/logging.h"
-#include "src/microphone.h"
 #include "src/platform/common.h"
 #include "src/platform/permissions.h"
 #include "src/utility.h"
@@ -1181,16 +1180,6 @@ namespace platf {
     if (FAILED(hr)) {
       BOOST_LOG(error) << "SetThreadDescription failed: " << hr;
     }
-  }
-
-  /**
-   * @brief Microphone passthrough is not implemented on Windows hosts yet.
-   *
-   * @param device Ignored.
-   * @return nullptr.
-   */
-  std::unique_ptr<microphone::output_t> make_microphone_output([[maybe_unused]] const std::string &device) {
-    return nullptr;
   }
 
   void streaming_will_start() {

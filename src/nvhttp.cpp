@@ -2019,7 +2019,11 @@ namespace nvhttp {
     });
     auto microphone_passthrough = std::make_shared<microphone::service_t>(platf::make_microphone_output(config::input.mic_device), std::move(microphone_policy));
     if (config::input.mic_passthrough && !microphone_passthrough->supported()) {
+#ifdef _WIN32
+      BOOST_LOG(info) << "Microphone passthrough is off: mic_device does not name a virtual audio device"sv;
+#else
       BOOST_LOG(info) << "Microphone passthrough is not supported on this platform"sv;
+#endif
     }
     microphone_passthrough->start();
     add_channel_endpoint(https_server, microphone::RESOURCE_PATH, microphone_passthrough);
