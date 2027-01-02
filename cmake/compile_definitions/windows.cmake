@@ -79,6 +79,8 @@ set(PLATFORM_TARGET_FILES
         "${CMAKE_SOURCE_DIR}/src/platform/windows/clipboard.h"
         "${CMAKE_SOURCE_DIR}/src/platform/windows/clipboard_formats.cpp"
         "${CMAKE_SOURCE_DIR}/src/platform/windows/clipboard_formats.h"
+        "${CMAKE_SOURCE_DIR}/src/platform/windows/trackpad.cpp"
+        "${CMAKE_SOURCE_DIR}/src/platform/windows/trackpad.h"
         "${CMAKE_SOURCE_DIR}/src/platform/windows/utf_utils.cpp"
         "${CMAKE_SOURCE_DIR}/src/platform/windows/utf_utils.h"
         "${vigemclient_SOURCE_DIR}/src/ViGEmClient.cpp"

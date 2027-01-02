@@ -5,6 +5,7 @@
 // standard includes
 #include <algorithm>
 #include <array>
+#include <cmath>
 #include <deque>
 #include <type_traits>
 #include <utility>
@@ -151,6 +152,22 @@ namespace trackpad {
       default:
         return parse_e::skipped;
     }
+  }
+
+  bool released_moving_back(const swipe_t &event) {
+    // In progress per second. Fingers held still report up to about 0.3, a flick 2 and more.
+    constexpr double return_velocity = 0.5;
+    return event.progress * event.velocity < 0 && std::abs(event.velocity) >= return_velocity;
+  }
+
+  std::int32_t point_accumulator_t::add(double delta, std::int32_t step) {
+    if (delta * remainder < 0) {
+      remainder = 0;
+    }
+    remainder += delta;
+    const auto whole = std::trunc(remainder / step) * step;
+    remainder -= whole;
+    return static_cast<std::int32_t>(whole);
   }
 
   gesture_tracker_t::gesture_tracker_t(std::shared_ptr<injector_t> injector, std::chrono::milliseconds timeout):

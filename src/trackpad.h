@@ -118,6 +118,14 @@ namespace trackpad {
     double velocity = 0;  ///< Progress per second.
   };
 
+  /**
+   * @brief Whether the fingers were moving back when they were lifted, which calls a swipe off.
+   *
+   * @param event Step that ends a swipe.
+   * @return True when the swipe must not take effect although it ended.
+   */
+  bool released_moving_back(const swipe_t &event);
+
   using gesture_t = std::variant<scroll_t, magnify_t, rotate_t, smart_zoom_t, swipe_t>;  ///< Any decoded gesture frame.
 
   /**
@@ -155,6 +163,31 @@ namespace trackpad {
    * @return What the frame is.
    */
   parse_e parse_gesture(std::uint8_t type, std::string_view body, gesture_t &out);
+
+  /**
+   * @brief Turns fractional distances into whole units and carries what is left over to the next event.
+   */
+  class point_accumulator_t {
+  public:
+    /**
+     * @brief Add a distance. A change of direction drops the remainder.
+     *
+     * @param delta Distance in units, such as points.
+     * @param step The result is a multiple of this.
+     * @return Whole units to play now.
+     */
+    std::int32_t add(double delta, std::int32_t step = 1);
+
+    /**
+     * @brief Forget the remainder.
+     */
+    void reset() {
+      remainder = 0;
+    }
+
+  private:
+    double remainder = 0;  ///< Distance not played yet, less than one step.
+  };
 
   /**
    * @brief Plays gestures on the host. Calls come from one thread at a time.
