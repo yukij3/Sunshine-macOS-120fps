@@ -770,7 +770,7 @@ consent prompt for directory ACLs, so the Web UI shows setup steps for correctin
             `tools/clipboard-companion` adds it using Moonlight's existing pairing.
             Clients that speak Apollo's `/actions/clipboard` text API (such as Artemis) work too.
             See [Clipboard sharing](clipboard.md) for details.
-            @note{This option only applies when using macOS.}
+            @note{This option only applies when using macOS and Windows.}
         </td>
     </tr>
     <tr>
@@ -794,16 +794,19 @@ consent prompt for directory ACLs, so the Web UI shows setup steps for correctin
         <td>Description</td>
         <td colspan="2">
             Play the microphone of a paired client into the host while it streams. Apps on the host record it from
-            the "Sunshine Microphone" input of the driver in `tools/virtual-mic`.
+            the "Sunshine Microphone" input of the driver in `tools/virtual-mic` on macOS, or from the other end of the
+            virtual audio cable that [mic_device](#mic_device) names on Windows.
             <br>
             Only a client whose certificate Sunshine trusts from pairing can use it, and only while that client has
             an active stream. Clients connect on the GameStream HTTPS port (47984 by default), so no extra port is
-            opened. The client opens its microphone only while an app on the host records from Sunshine Microphone.
+            opened. On macOS the client opens its microphone only while an app on the host records from Sunshine
+            Microphone. On Windows the microphone stays open for as long as the client is connected.
             <br>
             Moonlight does not send its microphone. On Windows, the clipboard companion in
             `tools/clipboard-companion` sends it using Moonlight's existing pairing.
             See [Microphone passthrough](microphone.md) for details.
-            @note{This option only applies when using macOS.}
+            @note{This option only applies when using macOS and Windows. On Windows nothing is played until
+            [mic_device](#mic_device) is set.}
         </td>
     </tr>
     <tr>
@@ -826,26 +829,42 @@ consent prompt for directory ACLs, so the Web UI shows setup steps for correctin
     <tr>
         <td>Description</td>
         <td colspan="2">
-            The output device that microphone passthrough plays into, by UID or name. Leave it empty to use the
-            hidden "Sunshine Microphone Feed" device of the Sunshine Microphone driver.
+            The output device that microphone passthrough plays into, by UID or name.
             <br>
+            <br>
+            **macOS:**
+            <br>
+            Leave it empty to use the hidden "Sunshine Microphone Feed" device of the Sunshine Microphone driver.
             Another device, such as a loopback device, works without the driver: apps then record from that device's
             input. The microphone goes to its first two channels, and the device must run at 48 kHz. With another
             device the client sends audio whenever it is connected. Do not use the same device as
             [audio_sink](#audio_sink).
-            @note{This option only applies when using macOS.}
+            <br>
+            <br>
+            **Windows:**
+            <br>
+            The playback side of a virtual audio cable that you have installed, such as
+            `CABLE Input (VB-Audio Virtual Cable)`. Sunshine includes no such device. Use a name or the Device ID that
+            `tools\audio-info.exe` lists. Empty turns microphone passthrough off. Sunshine refuses the default playback
+            device, [audio_sink](#audio_sink) and [virtual_sink](#virtual_sink), because their sound is streamed back
+            to the client.
+            @note{This option only applies when using macOS and Windows.}
         </td>
     </tr>
     <tr>
         <td>Default</td>
+        <td colspan="2">Sunshine Microphone Feed on macOS, none on Windows.</td>
+    </tr>
+    <tr>
+        <td>Example (macOS)</td>
         <td colspan="2">@code{}
-            Sunshine Microphone Feed
+            mic_device = BlackHole 16ch
             @endcode</td>
     </tr>
     <tr>
-        <td>Example</td>
+        <td>Example (Windows)</td>
         <td colspan="2">@code{}
-            mic_device = BlackHole 16ch
+            mic_device = CABLE Input (VB-Audio Virtual Cable)
             @endcode</td>
     </tr>
 </table>
@@ -858,15 +877,18 @@ consent prompt for directory ACLs, so the Web UI shows setup steps for correctin
         <td colspan="2">
             Play the trackpad gestures of a paired Mac client on the host while it streams: smooth scrolling with
             momentum, pinch, rotate, smart zoom, and the multi-finger swipes for Spaces, Mission Control, Launchpad and
-            show desktop.
+            show desktop. A Windows host plays scrolling, pinch to zoom, and the swipes for virtual desktops, Task View,
+            Start and show desktop.
             <br>
             Only a client whose certificate Sunshine trusts from pairing can use it, and only while that client has
             an active stream. Clients connect on the GameStream HTTPS port (47984 by default), so no extra port is
-            opened. Gestures are mouse input: they also stop when [mouse](#mouse) is disabled.
+            opened. Gestures are mouse input: they also stop when [mouse](#mouse) is disabled. On Windows, swipes press
+            keyboard shortcuts and need [keyboard](#keyboard) too.
             <br>
             The client needs support for the trackpad channel. Official Moonlight clients keep using the scroll wheel.
-            See [Trackpad gestures](trackpad.md) for the protocol.
-            @note{This option only applies when using macOS. The system swipes are verified on macOS 27 only.}
+            See [Trackpad gestures](trackpad.md) for the protocol and for what each gesture does.
+            @note{This option only applies when using macOS and Windows. The system swipes are verified on macOS 27
+            only.}
         </td>
     </tr>
     <tr>

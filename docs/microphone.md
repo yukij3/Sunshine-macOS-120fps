@@ -4,6 +4,9 @@ Sunshine on macOS can play the microphone of a paired client into the Mac while 
 browser, Discord, Zoom, a game's voice chat) pick **Sunshine Microphone** as their microphone and hear the PC's
 microphone.
 
+A Windows host can do the same with a virtual audio cable that you install yourself (see
+[Windows hosts](#windows-hosts)).
+
 Moonlight itself does not send its microphone. On Windows, the clipboard companion sends it over the same kind of
 channel as the clipboard, reusing the identity Moonlight created when you paired it with the host.
 
@@ -42,7 +45,28 @@ as soon as it connects, since it cannot tell whether something records from anot
 Do not use the same device as `audio_sink`: Sunshine would capture the client's own voice and stream it back.
 Sunshine refuses that combination and uses the system audio tap instead.
 
+## Windows hosts
+
+Windows apps record only from recording devices, and only a driver can add one. Sunshine does not include or install
+such a driver. If you already have a virtual audio cable, Sunshine can play the client's microphone into it:
+
+1. Find the playback side of the cable with `tools\audio-info.exe`, for example
+   `CABLE Input (VB-Audio Virtual Cable)`.
+2. Set it as `mic_device` (Web UI: **Configuration > Input > Microphone Passthrough Device**) and restart Sunshine.
+3. In the app on the host, choose the recording side of the cable as the microphone, for example `CABLE Output`.
+
+Without `mic_device`, microphone passthrough is unsupported on Windows and the host answers the channel with `403`.
+
+- Windows converts the audio to the format of the device, so its sample rate does not matter.
+- Sunshine cannot tell whether an app records from the cable. The client's microphone is open for as long as the
+  client is connected, and so is its microphone-in-use indicator.
+- Sunshine refuses the default playback device and the devices set as `audio_sink` and `virtual_sink`, because it
+  streams their sound and the client would hear itself. Some cables make themselves the default device when they are
+  installed: change that in **Settings > System > Sound**.
+
 ## How it works
+
+The diagram shows a macOS host.
 
 ```
  Windows PC                                          Sunshine host (macOS)
