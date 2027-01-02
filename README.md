@@ -1,6 +1,9 @@
-<!-- Logo placeholder. Uncomment and set the path when the logo is ready.
-<p align="center"><img src="docs/images/farshine-logo.svg" alt="Farshine logo" width="160"></p>
--->
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/farshine-logo-dark.svg">
+    <img src="docs/images/farshine-logo.svg" alt="Farshine" width="420">
+  </picture>
+</p>
 
 # Farshine Host
 
