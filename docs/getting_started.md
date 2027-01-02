@@ -442,6 +442,9 @@ brew uninstall sunshine
 > Sunshine supports ARM64 on Windows; however, this should be considered experimental. This version does not properly
 > support GPU scheduling and any hardware acceleration.
 
+See [Windows host](windows_host.md) for what this fork adds on Windows, the drivers involved, and how to remove
+everything again.
+
 #### Installer (recommended)
 
 > [!CAUTION]
