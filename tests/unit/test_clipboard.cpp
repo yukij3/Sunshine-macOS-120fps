@@ -56,7 +56,21 @@ namespace {
   public:
     std::int64_t change_count() override {
       std::lock_guard lg {mutex};
+      ++checks;
       return count;
+    }
+
+    bool start_watching(std::function<void()> changed) override {
+      std::lock_guard lg {mutex};
+      if (reports_changes) {
+        report = std::move(changed);
+      }
+      return reports_changes;
+    }
+
+    void stop_watching() override {
+      std::lock_guard lg {mutex};
+      report = nullptr;
     }
 
     read_result_t read() override {
@@ -86,9 +100,47 @@ namespace {
      * @param clip New content.
      */
     void copy(const clip_t &clip) {
+      std::function<void()> changed;
+      {
+        std::lock_guard lg {mutex};
+        content = {read_result_t::status_e::ok, clip};
+        ++count;
+        changed = report;
+      }
+      if (changed) {
+        changed();
+      }
+    }
+
+    /**
+     * @brief Copy without telling the service, as if Windows lost the message.
+     *
+     * @param clip New content.
+     */
+    void copy_unreported(const clip_t &clip) {
       std::lock_guard lg {mutex};
       content = {read_result_t::status_e::ok, clip};
       ++count;
+    }
+
+    /**
+     * @brief Number of change_count() calls so far.
+     *
+     * @return Call count.
+     */
+    int check_count() {
+      std::lock_guard lg {mutex};
+      return checks;
+    }
+
+    /**
+     * @brief Whether the service asked for reports.
+     *
+     * @return True between start_watching() and stop_watching().
+     */
+    bool watched() {
+      std::lock_guard lg {mutex};
+      return report != nullptr;
     }
 
     /**
@@ -118,6 +170,9 @@ namespace {
     std::vector<clip_t> written;  ///< Clips written by the service.
     bool fail_writes = false;  ///< Make write() fail.
     int reads = 0;  ///< Number of read() calls.
+    int checks = 0;  ///< Number of change_count() calls.
+    std::atomic<bool> reports_changes {false};  ///< Act like a platform that announces changes.
+    std::function<void()> report;  ///< Callback of the service while it watches.
   };
 
   TEST(ClipboardWireTest, EncodesAndDecodesClips) {
@@ -683,6 +738,57 @@ namespace {
     ASSERT_TRUE(frame);
     ASSERT_EQ(frame->first, static_cast<std::uint8_t>(clipboard::frame_e::clip));
     EXPECT_EQ(*clipboard::decode_clip(frame->second)->get(format_e::text), "one-shot");
+  }
+
+  TEST_F(ClipboardChannelTest, UsesChangeReportsInsteadOfPolling) {
+    board->reports_changes = true;
+    channel_client_t client {port, paired};
+    ASSERT_TRUE(client.upgrade().starts_with("HTTP/1.1 101 "));
+    ASSERT_TRUE(eventually([this]() {
+      return board->watched();
+    }));
+    auto next_text = [&client]() -> std::string {
+      auto frame = client.read_frame();
+      if (!frame || frame->first != static_cast<std::uint8_t>(clipboard::frame_e::clip)) {
+        return "no clip";
+      }
+      auto clip = clipboard::decode_clip(frame->second);
+      return clip && clip->get(format_e::text) ? *clip->get(format_e::text) : "no text"s;
+    };
+
+    // Nothing looks at the clipboard while nothing changes. The poll interval of the tests is 10 ms.
+    std::this_thread::sleep_for(50ms);
+    const auto idle = board->check_count();
+    std::this_thread::sleep_for(200ms);
+    EXPECT_EQ(board->check_count(), idle);
+
+    board->copy(make_clip({{format_e::text, "one"}}));
+    EXPECT_EQ(next_text(), "one");
+    // Two reports during one settle delay are one copy, and the newest content is sent.
+    board->copy(make_clip({{format_e::text, "two"}}));
+    board->copy(make_clip({{format_e::text, "three"}}));
+    auto text = next_text();
+    if (text == "two") {
+      text = next_text();
+    }
+    EXPECT_EQ(text, "three");
+
+    // A copy whose report was lost wins over a clip from the client, and is sent then.
+    board->copy_unreported(make_clip({{format_e::text, "four"}}));
+    auto clip = make_clip({{format_e::text, "from client"}});
+    clip.id = 7;
+    client.write(clipboard::make_frame(clipboard::frame_e::clip, clipboard::encode_clip(clip)));
+    auto frame = client.read_frame();
+    ASSERT_TRUE(frame);
+    EXPECT_EQ(frame->second, clipboard::encode_ack(7, ack_e::skipped));
+    EXPECT_EQ(next_text(), "four");
+
+    // Reports stop with the last channel.
+    streaming = false;
+    EXPECT_FALSE(client.read_frame());
+    EXPECT_TRUE(eventually([this]() {
+      return !board->watched();
+    }));
   }
 
   TEST_F(ClipboardChannelTest, ClosesTheChannelWhenTheStreamEnds) {

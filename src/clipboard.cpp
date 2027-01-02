@@ -772,8 +772,7 @@ namespace clipboard {
         active = true;
         // Runs before the first poll: start watching from the current content.
         tasks.emplace_back([this]() {
-          state->activate();
-          BOOST_LOG(debug) << "clipboard: watching the local clipboard"sv;
+          watch();
         });
         if (auto access = board->describe_access(); !access.empty()) {
           BOOST_LOG(info) << "clipboard: "sv << access;
@@ -865,6 +864,10 @@ namespace clipboard {
             break;
           case ack_e::skipped:
             BOOST_LOG(info) << "clipboard: clip #"sv << clip.id << " from "sv << label << " not applied: a newer local copy is in progress"sv;
+            if (watching) {
+              // The newer copy may not have been reported, and nothing else would pick it up.
+              check_soon();
+            }
             break;
           case ack_e::failed:
             BOOST_LOG(warning) << "clipboard: clip #"sv << clip.id << " from "sv << label << " could not be written ["sv << clip.summary() << ']';
@@ -932,6 +935,29 @@ namespace clipboard {
     }
   }
 
+  void service_t::watch() {
+    // Reports start before the current content is recorded, so that no change falls in between.
+    watching = board->start_watching([this]() {
+      check_soon();
+    });
+    state->activate();
+    BOOST_LOG(debug) << "clipboard: watching the local clipboard"sv << (watching ? ""sv : " (polling)"sv);
+  }
+
+  void service_t::unwatch() {
+    if (std::exchange(watching, false)) {
+      board->stop_watching();
+    }
+  }
+
+  void service_t::check_soon() {
+    {
+      std::lock_guard lg {mutex};
+      changed = true;
+    }
+    cv.notify_all();
+  }
+
   void service_t::run() {
     platf::set_thread_name("clipboard");
     std::unique_lock lk {mutex};
@@ -953,6 +979,12 @@ namespace clipboard {
       if (!active) {
         capture_at.reset();
         was_active = false;
+        if (watching) {
+          lk.unlock();
+          unwatch();
+          lk.lock();
+          continue;
+        }
         cv.wait(lk, [this]() {
           return stopping || !tasks.empty() || active;
         });
@@ -964,12 +996,22 @@ namespace clipboard {
         next_poll = now + timing.poll_interval;
         continue;
       }
-      auto due = capture_at ? std::min(*capture_at, next_poll) : next_poll;
+      // Reported changes are checked at once. One that comes during the settle delay is checked after the capture.
+      const auto check_at = !watching ? next_poll : changed && !capture_at ? now : steady_clock::time_point::max();
+      const auto due = capture_at ? std::min(*capture_at, check_at) : check_at;
       if (now < due) {
-        cv.wait_until(lk, due, [this]() {
-          return stopping || !tasks.empty() || !active;
-        });
+        auto wake = [this, capture_pending = capture_at.has_value()]() {
+          return stopping || !tasks.empty() || !active || (watching && changed && !capture_pending);
+        };
+        if (due == steady_clock::time_point::max()) {
+          cv.wait(lk, wake);
+        } else {
+          cv.wait_until(lk, due, wake);
+        }
         continue;
+      }
+      if (now >= check_at) {
+        changed = false;
       }
 
       lk.unlock();
@@ -988,7 +1030,7 @@ namespace clipboard {
           }
         }
       }
-      if (now >= next_poll) {
+      if (now >= check_at) {
         next_poll = now + timing.poll_interval;
         if (!capture_at && state->poll()) {
           detected_at = now;
@@ -998,5 +1040,7 @@ namespace clipboard {
       }
       lk.lock();
     }
+    lk.unlock();
+    unwatch();
   }
 }  // namespace clipboard
