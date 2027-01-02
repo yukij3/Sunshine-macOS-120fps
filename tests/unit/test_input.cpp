@@ -475,6 +475,50 @@ TEST_F(InputGamepadSessionTest, BatchesContinuousPacketsWithoutCrossingStateChan
   expect_packet_dispatches(motion, changed_motion, SS_CONTROLLER_MOTION_MAGIC, 2);
 }
 
+/**
+ * @brief Queued scroll packets add up into one, unless the sum does not fit the packet.
+ */
+TEST_F(InputGamepadSessionTest, BatchesScrollPacketsUpToThePacketRange) {
+  ASSERT_FALSE(task_pool.running());
+  config::input.high_resolution_scrolling = true;
+  input::testing::set_input_task_sink([](std::shared_ptr<input::input_t>) {
+  });
+  auto stream_input = input::alloc(std::make_shared<safe::mail_raw_t>(), "scroll-batching");
+  ASSERT_TRUE(context().mouse);
+
+  // Queues one packet per amount and expects this many wheel events, the last one with the given distance.
+  const auto expect_scroll = [&]<class Packet>(Packet packet, std::uint32_t magic, short Packet::*amount, const std::vector<short> &amounts, std::size_t events, int last) {
+    SCOPED_TRACE(::testing::Message() << "magic " << magic << ", amounts " << ::testing::PrintToString(amounts));
+    std::size_t dispatched = 0;
+    input::testing::set_input_packet_hook([&dispatched](std::uint32_t) {
+      ++dispatched;
+    });
+    packet.header.size = util::endian::big<std::uint32_t>(sizeof(packet) - sizeof(packet.header.size));
+    packet.header.magic = util::endian::little(magic);
+    for (const auto value : amounts) {
+      packet.*amount = util::endian::big(value);
+      std::vector<std::uint8_t> bytes(sizeof(packet));
+      std::memcpy(bytes.data(), &packet, sizeof(packet));
+      input::passthrough(stream_input, std::move(bytes));
+    }
+    input::testing::process_queued_messages(stream_input);
+    input::testing::set_input_packet_hook({});
+    EXPECT_EQ(input::testing::queued_input_packet_count(stream_input), 0);
+    EXPECT_EQ(dispatched, events);
+    EXPECT_EQ(context().mouse->last_submitted_event().high_resolution_scroll, last);
+  };
+  const auto expect_both = [&](const std::vector<short> &amounts, std::size_t events, int last) {
+    expect_scroll(NV_SCROLL_PACKET {}, SCROLL_MAGIC_GEN5, &NV_SCROLL_PACKET::scrollAmt1, amounts, events, last);
+    expect_scroll(SS_HSCROLL_PACKET {}, SS_HSCROLL_MAGIC, &SS_HSCROLL_PACKET::scrollAmount, amounts, events, last);
+  };
+
+  expect_both({120}, 1, 120);
+  expect_both({3, 4, -2}, 1, 5);
+  expect_both({120, 120}, 1, 240);
+  expect_both({32000, 1000, 5}, 2, 1005);
+  expect_both({-32000, -1000}, 2, -1000);
+}
+
 TEST_F(InputGamepadSessionTest, ReusesGamepadsAcrossPauseAndDestroysThemOnTermination) {
   const std::string session_id = "paired-client-certificate";
   auto first_mail = std::make_shared<safe::mail_raw_t>();
