@@ -33,6 +33,8 @@ big-endian. Unknown types are skipped, and extra bytes after a known body are ig
 - Signs are those of the client's NSEvent after its own natural-scrolling setting. The host applies no inversion.
   Swipe progress is positive to the right, up, and for spreading fingers.
 - Swipe signs mean finger direction: positive horizontal goes to the previous Space. Progress 1.0 is a full swipe.
+- The began frame of a swipe carries the distance so far, never 0: macOS picks between Mission Control and App Expose
+  by the direction of the first event, and ignores a vertical swipe that begins without one.
 - The client decides how a swipe ends. `ended` completes it, however small the progress; `cancelled` snaps back.
 - A truncated body closes the channel. Unknown phases or kinds are skipped, and so are scroll frames that set both the
   phase and the momentum phase.
