@@ -868,8 +868,8 @@ namespace {
     EXPECT_EQ(client.read_rest(), "trackpad gestures are not supported on this host");
   }
 
-  TEST(TrackpadPlatformTest, OnlyMacosHasAnInjector) {
-#ifdef __APPLE__
+  TEST(TrackpadPlatformTest, MacosAndWindowsHaveAnInjector) {
+#if defined(__APPLE__) || defined(_WIN32)
     EXPECT_TRUE(platf::make_trackpad_injector());
 #else
     EXPECT_FALSE(platf::make_trackpad_injector());

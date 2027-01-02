@@ -1,0 +1,166 @@
+---
+name: Farshine Windows
+permissions: {}
+
+# Builds, tests and packages the Windows host without the rest of the upstream CI workflow. It needs no secrets and
+# publishes nothing: the installer, the portable archive and the debug symbols are artifacts of the run.
+on:
+  push:
+    branches:
+      - feat/windows-host
+  workflow_dispatch:
+
+concurrency:
+  group: "${{ github.workflow }}-${{ github.ref }}"
+  cancel-in-progress: true
+
+jobs:
+  version:
+    name: Version
+    permissions: {}
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - name: Derive the version from the date
+        id: version
+        # Same form as upstream releases: year.month-day.time, without leading zeros.
+        run: |
+          now=$(date -u +'%Y %m%d %H%M%S')
+          read -r year day time <<< "${now}"
+          echo "version=${year}.$((10#${day})).$((10#${time}))" >> "${GITHUB_OUTPUT}"
+
+  windows:
+    name: Windows
+    needs: version
+    permissions:
+      contents: read
+    uses: ./.github/workflows/ci-windows.yml
+    with:
+      publish_release: 'false'
+      release_commit: ${{ github.sha }}
+      release_version: ${{ needs.version.outputs.version }}
+
+  installer:
+    name: Installer
+    needs: windows
+    # Also runs when only the ARM64 build failed.
+    if: ${{ !cancelled() }}
+    permissions: {}
+    runs-on: windows-2022
+    steps:
+      - name: Download the build
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with:
+          name: build-Windows-AMD64
+          path: artifacts
+
+      - name: Check the installer's metadata
+        shell: pwsh
+        run: |
+          $msi = (Resolve-Path artifacts/Sunshine-Windows-AMD64-installer.msi).Path
+          $installer = New-Object -ComObject WindowsInstaller.Installer
+          $database = $installer.OpenDatabase($msi, 0)
+          foreach ($name in 'ProductName', 'ProductVersion', 'Manufacturer') {
+            $view = $database.OpenView("SELECT Value FROM Property WHERE Property = '$name'")
+            $view.Execute()
+            $value = $view.Fetch().StringData(1)
+            $view.Close()
+            "${name}: $value"
+            if ($name -eq 'Manufacturer' -and $value -ne 'Dmitry Tretyakov') { throw "Unexpected manufacturer" }
+          }
+          "Signature: $((Get-AuthenticodeSignature $msi).Status)"
+
+      - name: Install
+        shell: pwsh
+        run: |
+          pnputil /enum-drivers | Select-String 'Published Name|Original Name' | Out-File drivers-before.txt
+          $msi = (Resolve-Path artifacts/Sunshine-Windows-AMD64-installer.msi).Path
+          $process = Start-Process msiexec -ArgumentList "/i `"$msi`" /qn /norestart /l*v install.log" -Wait -PassThru
+          "msiexec: $($process.ExitCode)"
+          if ($process.ExitCode -notin 0, 3010) { Get-Content install.log -Tail 80; exit 1 }
+          pnputil /enum-drivers | Select-String 'Published Name|Original Name' | Out-File drivers-after.txt
+          $drivers = Compare-Object (Get-Content drivers-before.txt) (Get-Content drivers-after.txt)
+          if ($drivers) { $drivers; throw 'The installer added or removed a driver' }
+          'No driver was added.'
+
+      - name: Check the installed host
+        shell: pwsh
+        run: |
+          $exe = "$env:ProgramFiles/Sunshine/sunshine.exe"
+          $info = (Get-Item $exe).VersionInfo
+          $info | Format-List CompanyName, ProductName, FileVersion, ProductVersion, LegalCopyright
+          if ($info.CompanyName -ne 'Dmitry Tretyakov') { throw 'Unexpected company name' }
+          Get-Service SunshineService | Format-List Name, Status, StartType
+          Get-NetFirewallRule -DisplayName '*Sunshine*' | Format-Table DisplayName, Enabled, Action
+          $answer = $null
+          foreach ($attempt in 1..30) {
+            try {
+              $answer = Invoke-WebRequest https://localhost:47990 -SkipCertificateCheck -SkipHttpErrorCheck -TimeoutSec 5
+              break
+            } catch { Start-Sleep 2 }
+          }
+          Get-CimInstance Win32_Process -Filter "Name = 'sunshine.exe'" | ForEach-Object {
+            $owner = Invoke-CimMethod $_ -MethodName GetOwner
+            "sunshine.exe: session $($_.SessionId), user $($owner.Domain)\$($owner.User)"
+          }
+          quser
+          Get-Content "$env:windir/Temp/sunshine.log" -ErrorAction SilentlyContinue | Select-Object -Last 60
+          if (-not $answer) { throw 'The Web UI does not answer' }
+          "Web UI: $($answer.StatusCode)"
+
+      # The service starts sunshine.exe as SYSTEM in the session of the console. Starting the unit tests in its place
+      # shows that the clipboard works from there, and that it is refused when the session is locked.
+      - name: Test the clipboard from the service
+        shell: pwsh
+        run: |
+          7z e artifacts/Sunshine-Windows-AMD64-debuginfo.7z tests/test_sunshine.dbg -otests | Out-Null
+          $exe = "$env:ProgramFiles/Sunshine/sunshine.exe"
+          Stop-Service SunshineService
+          Copy-Item $exe sunshine-original.exe
+          Copy-Item tests/test_sunshine.dbg $exe
+
+          function Invoke-TestsInService([string] $filter, [string] $access, [string] $name) {
+            $xml = "$env:windir/Temp/$name.xml"
+            $environment = @(
+              "GTEST_FILTER=$filter", "GTEST_OUTPUT=xml:$xml",
+              'SUNSHINE_TEST_CLIPBOARD=1', "SUNSHINE_TEST_CLIPBOARD_ACCESS=$access"
+            )
+            New-ItemProperty HKLM:/SYSTEM/CurrentControlSet/Services/SunshineService -Name Environment `
+              -PropertyType MultiString -Value $environment -Force | Out-Null
+            Start-Service SunshineService
+            foreach ($attempt in 1..60) { if (Test-Path $xml) { break }; Start-Sleep 1 }
+            Stop-Service SunshineService
+            Get-Content "$env:windir/Temp/sunshine.log" | Select-Object -First 200
+            if (-not (Test-Path $xml)) { throw "$name wrote no results" }
+            $suites = ([xml] (Get-Content $xml -Raw)).testsuites
+            "${name}: $($suites.tests) tests, $($suites.failures) failures"
+            if ([int] $suites.tests -eq 0 -or [int] $suites.failures -ne 0) { throw "$name failed" }
+          }
+
+          try {
+            Invoke-TestsInService 'WindowsClipboard*' 'the clipboard may be used' 'clipboard-as-system'
+            rundll32.exe user32.dll,LockWorkStation
+            Start-Sleep 5
+            Invoke-TestsInService 'WindowsClipboardAccessTest.*' 'the session is locked' 'clipboard-while-locked'
+          } finally {
+            Stop-Service SunshineService
+            Remove-ItemProperty HKLM:/SYSTEM/CurrentControlSet/Services/SunshineService -Name Environment
+            Copy-Item sunshine-original.exe $exe
+          }
+
+      - name: Uninstall
+        if: always()
+        shell: pwsh
+        run: |
+          $msi = (Resolve-Path artifacts/Sunshine-Windows-AMD64-installer.msi).Path
+          $process = Start-Process msiexec -ArgumentList "/x `"$msi`" /qn /norestart /l*v uninstall.log" -Wait -PassThru
+          "msiexec: $($process.ExitCode)"
+          if ($process.ExitCode -notin 0, 3010) { Get-Content uninstall.log -Tail 80; exit 1 }
+          'Left behind:'
+          Get-ChildItem "$env:ProgramFiles/Sunshine", "$env:LOCALAPPDATA/LizardByte", "$env:TEMP/Sunshine",
+            "$env:windir/Temp/sunshine*", "$env:windir/System32/config/systemprofile/AppData/Local/LizardByte" `
+            -Recurse -File -ErrorAction SilentlyContinue | ForEach-Object FullName
+          if (Get-Service SunshineService -ErrorAction SilentlyContinue) { throw 'The service is still there' }
+          if (Get-NetFirewallRule -DisplayName '*Sunshine*' -ErrorAction SilentlyContinue) { throw 'Firewall rules are still there' }
+          if ([Environment]::GetEnvironmentVariable('Path', 'Machine') -match 'Sunshine') { throw 'PATH still names Sunshine' }

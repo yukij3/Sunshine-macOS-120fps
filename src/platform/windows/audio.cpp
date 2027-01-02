@@ -20,6 +20,7 @@
 #include <synchapi.h>
 
 // local includes
+#include "audio.h"
 #include "src/config.h"
 #include "src/logging.h"
 #include "src/platform/common.h"
@@ -1457,6 +1458,16 @@ namespace platf::audio {
     audio::device_enum_t device_enum;  ///< Device enumerator used to query and watch audio endpoints.
     std::string assigned_sink;  ///< Sink assigned while Sunshine captures host audio, captured directly by the microphone.
   };
+
+  std::optional<std::wstring> find_render_endpoint(IMMDeviceEnumerator *device_enum, const std::string &name) {
+    audio_control_t control;
+    device_enum->AddRef();
+    control.device_enum.reset(device_enum);
+    if (auto match = control.find_device_id(control.match_all_fields(utf_utils::from_utf8(name)))) {
+      return match->second;
+    }
+    return std::nullopt;
+  }
 
 #ifdef SUNSHINE_TESTS
   namespace tests {

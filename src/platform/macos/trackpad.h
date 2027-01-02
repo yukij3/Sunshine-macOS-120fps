@@ -41,30 +41,6 @@ namespace platf::trackpad_input {
   options_t system_options();
 
   /**
-   * @brief Turns fractional distances into whole points and carries what is left over to the next event.
-   */
-  class point_accumulator_t {
-  public:
-    /**
-     * @brief Add a distance. A change of direction drops the remainder.
-     *
-     * @param delta Distance in points.
-     * @return Whole points to scroll now.
-     */
-    std::int32_t add(double delta);
-
-    /**
-     * @brief Forget the remainder.
-     */
-    void reset() {
-      remainder = 0;
-    }
-
-  private:
-    double remainder = 0;  ///< Distance not scrolled yet, less than one point.
-  };
-
-  /**
    * @brief Plays gestures by posting CoreGraphics events.
    */
   class injector_t: public ::trackpad::injector_t {
