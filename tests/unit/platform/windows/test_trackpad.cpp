@@ -367,7 +367,12 @@ namespace {
     };
     POINT pointer {};
     GetCursorPos(&pointer);
-    SCOPED_TRACE("pointer at " + std::to_string(pointer.x) + "," + std::to_string(pointer.y) + " over \"" + class_of(WindowFromPoint(pointer)) + "\", foreground \"" + class_of(GetForegroundWindow()) + "\", focus " + (GetFocus() == window ? "ours" : "elsewhere"));
+    if (WindowFromPoint(pointer) != window || GetForegroundWindow() != window) {
+      const auto covered_by = class_of(WindowFromPoint(pointer));
+      const auto foreground = class_of(GetForegroundWindow());
+      DestroyWindow(window);
+      GTEST_SKIP() << "another window receives the input: \"" << covered_by << "\" is under the pointer, \"" << foreground << "\" is in the foreground";
+    }
 
     auto options = platf::trackpad_input::system_options();
     options.high_resolution = []() {
