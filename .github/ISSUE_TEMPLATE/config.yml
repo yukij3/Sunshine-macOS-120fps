@@ -3,17 +3,8 @@
 # Don't make changes to this file in this repo as they will be overwritten with changes made to the same file in
 # the above-mentioned repo.
 
-blank_issues_enabled: false
+blank_issues_enabled: true
 contact_links:
-  - name: Discussions
-    url: https://github.com/orgs/LizardByte/discussions
-    about: Community discussions
-  - name: Questions
-    url: https://github.com/orgs/LizardByte/discussions
-    about: Ask questions
-  - name: Feature Requests
-    url: https://github.com/orgs/LizardByte/discussions
-    about: Request new features
-  - name: Support Center
-    url: https://app.lizardbyte.dev/support
-    about: Official LizardByte support
+  - name: Troubleshooting
+    url: https://github.com/yukij3/farshine#troubleshooting
+    about: Check common problems first

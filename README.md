@@ -300,8 +300,10 @@ To build the client, see [Farshine](https://github.com/yukij3/farshine-client#bu
 
 ## Contributing
 
-Open issues and pull requests in this repository, with pull requests against the `macos-perf` branch. Problems with
+Open issues and pull requests in this repository, with pull requests against the `master` branch. Problems with
 anything Farshine adds belong here, not with the Sunshine or Moonlight projects.
+
+The rules for pull requests are in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 The host tests are in `tests/` and build into `test_sunshine` when the CMake option `BUILD_TESTS` is on. VDisplay and
 the microphone driver each have a `test/run.sh` under `tools/`.
