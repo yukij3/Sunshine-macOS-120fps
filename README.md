@@ -7,9 +7,9 @@
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/images/farshine-header-dark.svg">
-    <img src="docs/images/farshine-header.svg" width="720"
-         alt="The app icons of Farshine Host, on the dark side of the remote Mac, and of Farshine, on the light side of your Mac, joined by one orange beam.">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/farshine-header-dark.webp">
+    <img src="docs/images/farshine-header.webp" width="720"
+         alt="The remote Mac, a dark block ruled like a plot, breaks up into printed dots that reach your screen, a worn square; one orange beam crosses from the block to the edge of the square.">
   </picture>
 </p>
 
@@ -217,9 +217,9 @@ On a Mac without a monitor, use a virtual display in a 1x (non-HiDPI) mode. A Hi
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/images/farshine-pairing-dark.svg">
-    <img src="docs/images/farshine-pairing.svg" width="480"
-         alt="A four-digit code shown on your Mac, on the light side, and four empty places for it on the remote Mac, on the dark side.">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/farshine-pairing-dark.webp">
+    <img src="docs/images/farshine-pairing.webp" width="480"
+         alt="A four-digit code on your side and four empty places for it on the remote Mac, linked by a dry brush sweep.">
   </picture>
   <br>
   <em>The code the client shows is typed into the host's web UI.</em>
