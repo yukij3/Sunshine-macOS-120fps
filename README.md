@@ -60,6 +60,7 @@ that client is streaming, so there is no new port and no second sign-in. The pro
 | Client's microphone on the Mac | No | Yes, through the companion |
 | Two-finger scrolling with momentum | Yes | Ordinary wheel scrolling |
 | Pinch to zoom | Yes | No |
+| Two-finger swipe back and forward | Yes | No |
 | Three-finger Spaces and Mission Control | Yes, after a [trackpad setting](#gesture-setup) | No |
 | Rotate, smart zoom, other multi-finger swipes | Implemented, not yet confirmed in live use | No |
 
@@ -246,7 +247,6 @@ start and end of each gesture. Large clipboard items take longer to arrive.
 
 ## Known limitations
 
-- Two-finger back and forward in Safari does not complete reliably yet. A fix is committed, not yet confirmed in use.
 - No published release includes trackpad gestures yet.
 - Farshine has no release. Its Mac build is for Apple silicon only.
 - The Windows host and the Windows client are in development.
