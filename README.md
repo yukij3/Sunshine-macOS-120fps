@@ -33,6 +33,26 @@ two are forked from, send a trackpad as scroll wheel steps and have no shared cl
 Official Moonlight can connect to this host, and Farshine to an ordinary Sunshine, without the additions that need both
 sides.
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/farshine-screen-connect-dark.webp">
+    <img src="docs/images/farshine-screen-connect-light.webp" width="720"
+         alt="The Farshine window on your Mac while it connects to a remote computer.">
+  </picture>
+  <br>
+  <em>Farshine connecting to a remote computer.</em>
+</p>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/farshine-screen-apps-dark.webp">
+    <img src="docs/images/farshine-screen-apps-light.webp" width="720"
+         alt="The Farshine window on your Mac showing the apps of a remote computer.">
+  </picture>
+  <br>
+  <em>The apps of the remote computer, as Farshine lists them.</em>
+</p>
+
 ## Platforms
 
 Farshine targets macOS and Windows. Today only the macOS host and the macOS client work. No other operating system is
