@@ -36,7 +36,7 @@ inputs = [
   "docs/api.md",
   "docs/troubleshooting.md",
   "docs/building.md",
-  "docs/contributing.md",
+  "CONTRIBUTING.md",
   "src",
 ]
 image_paths = ["docs/images"]
