@@ -33,6 +33,10 @@ namespace microphone {
   class service_t;
 }  // namespace microphone
 
+namespace trackpad {
+  class service_t;
+}  // namespace trackpad
+
 /**
  * @brief Contains all the functions and variables related to the nvhttp (GameStream) server.
  */
@@ -472,6 +476,7 @@ namespace nvhttp {
      * @param handler_scope Receives the scope runner that prevents destruction during callbacks.
      * @param service Clipboard service used by the endpoints.
      * @param microphone_service Microphone service for `/actions/microphone`, or nullptr to leave it out.
+     * @param trackpad_service Trackpad service for `/actions/trackpad`, or nullptr to leave it out.
      * @return HTTPS server ready for test endpoint configuration.
      */
     std::unique_ptr<SimpleWeb::ServerBase<SunshineHTTPS>> make_clipboard_https_server(
@@ -479,7 +484,8 @@ namespace nvhttp {
       const std::string &private_key_file,
       std::shared_ptr<SimpleWeb::ScopeRunner> &handler_scope,
       const std::shared_ptr<clipboard::service_t> &service,
-      const std::shared_ptr<microphone::service_t> &microphone_service = nullptr
+      const std::shared_ptr<microphone::service_t> &microphone_service = nullptr,
+      const std::shared_ptr<trackpad::service_t> &trackpad_service = nullptr
     );
 
     /**

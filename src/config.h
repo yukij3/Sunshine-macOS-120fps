@@ -330,6 +330,8 @@ namespace config {
 
     bool mic_passthrough;  ///< Play a paired client's microphone into a host audio device while it streams.
     std::string mic_device;  ///< UID or name of the output device for the client microphone; empty for the Sunshine Microphone driver.
+
+    bool trackpad_gestures;  ///< Play the trackpad gestures of paired clients while they stream.
   };
 
   namespace flag {

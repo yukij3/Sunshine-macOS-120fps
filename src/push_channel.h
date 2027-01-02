@@ -5,7 +5,8 @@
  * A push channel is a connection that a paired client upgrades with `GET <path>` and an `Upgrade` header. The
  * TLS layer of nvhttp has already verified the client certificate. After `101 Switching Protocols` both sides
  * exchange frames `u32be length | u8 type | body`, where `length` counts the type byte and the body. The clipboard
- * (docs/clipboard.md) and the microphone (docs/microphone.md) channels use this framing and access policy.
+ * (docs/clipboard.md), microphone (docs/microphone.md) and trackpad (docs/trackpad.md) channels use this framing and
+ * access policy.
  */
 #pragma once
 

@@ -374,6 +374,15 @@ watch(
              v-model="config.mic_device" />
       <div class="form-text">{{ $t('config.mic_device_desc') }}</div>
     </div>
+
+    <!-- Trackpad gestures -->
+    <Checkbox v-if="platform === 'macos' && config.mouse === 'enabled'"
+              class="mb-3"
+              id="trackpad_gestures"
+              locale-prefix="config"
+              v-model="config.trackpad_gestures"
+              default="true"
+    ></Checkbox>
   </div>
 </template>
 

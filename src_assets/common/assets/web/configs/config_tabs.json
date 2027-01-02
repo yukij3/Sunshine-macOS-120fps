@@ -34,6 +34,7 @@
       "clipboard_sync": "enabled",
       "mic_passthrough": "enabled",
       "mic_device": "",
+      "trackpad_gestures": "enabled",
       "keybindings": "[0x10,0xA0,0x11,0xA2,0x12,0xA4]"
     }
   },

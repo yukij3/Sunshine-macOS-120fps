@@ -456,6 +456,8 @@
     "system_tray_desc": "Show icon in system tray and display desktop notifications",
     "touchpad_as_ds4": "Emulate a PlayStation-style gamepad if the client gamepad reports a touchpad is present",
     "touchpad_as_ds4_desc": "If disabled, touchpad presence will not be taken into account during gamepad type selection.",
+    "trackpad_gestures": "Trackpad Gestures",
+    "trackpad_gestures_desc": "Play the trackpad gestures of a paired Mac client while it streams: smooth scrolling with momentum, pinch, rotate, smart zoom, and the swipes for Spaces and Mission Control. Clients need trackpad gesture support; others keep using the scroll wheel.",
     "upnp": "UPnP",
     "upnp_desc": "Automatically configure port forwarding for streaming over the Internet",
     "vaapi_blbrc": "Block level based bitrate control (BLBRC)",

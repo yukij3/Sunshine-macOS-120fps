@@ -86,6 +86,10 @@ namespace microphone {
   class output_t;
 }  // namespace microphone
 
+namespace trackpad {
+  class injector_t;
+}  // namespace trackpad
+
 namespace platf {
   // Limited by bits in activeGamepadMask
   constexpr auto MAX_GAMEPADS = 16;  ///< Maximum number of simultaneously tracked gamepads.
@@ -1092,6 +1096,13 @@ namespace platf {
    * @return Output implementation, or nullptr when this platform has none.
    */
   std::unique_ptr<microphone::output_t> make_microphone_output(const std::string &device);
+
+  /**
+   * @brief Create the injector that plays a paired client's trackpad gestures.
+   *
+   * @return Injector, or nullptr when this platform has none.
+   */
+  std::unique_ptr<trackpad::injector_t> make_trackpad_injector();
 
   void restart();
 

@@ -76,6 +76,10 @@ TEST(ConfigDefaultsTest, PassesTheMicrophoneThroughToTheDriverByDefault) {
   EXPECT_TRUE(config::input.mic_device.empty());
 }
 
+TEST(ConfigDefaultsTest, PlaysTrackpadGesturesByDefault) {
+  EXPECT_TRUE(config::input.trackpad_gestures);
+}
+
 TEST(ConfigDefaultsTest, UsesStandardVideoToolboxRateControl) {
   EXPECT_FALSE(config::video.vt.vt_low_latency_rc);
 }
@@ -250,6 +254,21 @@ TEST_F(ConfigPersistenceTest, ParsesClipboardSyncOption) {
 
   config::apply_config_for_test("clipboard_sync = enabled\n");
   EXPECT_TRUE(config::input.clipboard_sync);
+}
+
+/**
+ * @brief Verify the trackpad gestures option parses enabled and disabled values.
+ */
+TEST_F(ConfigPersistenceTest, ParsesTrackpadGesturesOption) {
+  const auto apps_file = config_file().parent_path() / "sunshine_test_config_apps.json";
+  ASSERT_EQ(file_handler::write_file(apps_file.string().c_str(), "{}"), 0);
+  config::stream.file_apps = apps_file.string();
+
+  config::apply_config_for_test("trackpad_gestures = disabled\n");
+  EXPECT_FALSE(config::input.trackpad_gestures);
+
+  config::apply_config_for_test("trackpad_gestures = enabled\n");
+  EXPECT_TRUE(config::input.trackpad_gestures);
 }
 
 /**

@@ -149,6 +149,8 @@ set(SUNSHINE_TARGET_FILES
         "${CMAKE_SOURCE_DIR}/src/microphone.h"
         "${CMAKE_SOURCE_DIR}/src/push_channel.cpp"
         "${CMAKE_SOURCE_DIR}/src/push_channel.h"
+        "${CMAKE_SOURCE_DIR}/src/trackpad.cpp"
+        "${CMAKE_SOURCE_DIR}/src/trackpad.h"
         "${CMAKE_SOURCE_DIR}/src/utility.h"
         "${CMAKE_SOURCE_DIR}/src/uuid.h"
         "${CMAKE_SOURCE_DIR}/src/config.h"

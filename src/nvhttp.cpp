@@ -40,6 +40,7 @@
 #include "rtsp.h"
 #include "string_hash.h"
 #include "system_tray.h"
+#include "trackpad.h"
 #include "utility.h"
 #include "uuid.h"
 #include "video.h"
@@ -1921,14 +1922,16 @@ namespace nvhttp {
   }
 
   /**
-   * @brief Route upgrade requests for the microphone channel to its service; others go to the previous handler.
+   * @brief Route upgrade requests for a push channel to its service; others go to the previous handler.
    *
    * @param server Server to configure; call after add_clipboard_endpoints().
-   * @param service Microphone service.
+   * @param path Resource path of the channel; must outlive the server.
+   * @param service Microphone or trackpad service.
    */
-  void add_microphone_endpoints(SimpleWeb::ServerBase<SunshineHTTPS> &server, const std::shared_ptr<microphone::service_t> &service) {
-    server.on_upgrade = [service, previous = server.on_upgrade](std::unique_ptr<SunshineHTTPS> &socket, req_https_t request) {
-      if (request->path == microphone::RESOURCE_PATH) {
+  template<class Service>
+  void add_channel_endpoint(SimpleWeb::ServerBase<SunshineHTTPS> &server, std::string_view path, const std::shared_ptr<Service> &service) {
+    server.on_upgrade = [service, path, previous = server.on_upgrade](std::unique_ptr<SunshineHTTPS> &socket, req_https_t request) {
+      if (request->path == path) {
         auto it = request->header.find("Upgrade");
         service->accept_upgrade(socket, request->path, it == request->header.end() ? std::string {} : it->second);
       } else if (previous) {
@@ -1936,6 +1939,24 @@ namespace nvhttp {
       } else {
         push_channel::reject(std::move(socket), 404, "not found"sv);
       }
+    };
+  }
+
+  /**
+   * @brief Access policy of a push channel: paired, enabled clients with an active stream.
+   *
+   * @param enabled Whether the feature is turned on.
+   * @return Policy.
+   */
+  push_channel::policy_t make_channel_policy(std::function<bool()> enabled) {
+    return {
+      std::move(enabled),
+      [](const std::string &cert_pem) {
+        return authorized_client_name(cert_pem);
+      },
+      [](const std::string &cert_pem) {
+        return rtsp_stream::has_active_session_for_cert(cert_pem);
+      },
     };
   }
 
@@ -1983,16 +2004,9 @@ namespace nvhttp {
     };
     https_server.resource["^/cancel$"]["GET"] = cancel;
 
-    clipboard::policy_t clipboard_policy;
-    clipboard_policy.enabled = []() {
+    auto clipboard_policy = make_channel_policy([]() {
       return config::input.clipboard_sync;
-    };
-    clipboard_policy.authorize = [](const std::string &cert_pem) {
-      return authorized_client_name(cert_pem);
-    };
-    clipboard_policy.streaming = [](const std::string &cert_pem) {
-      return rtsp_stream::has_active_session_for_cert(cert_pem);
-    };
+    });
     auto clipboard_sync = std::make_shared<clipboard::service_t>(platf::make_clipboard(), std::move(clipboard_policy));
     if (config::input.clipboard_sync && !clipboard_sync->supported()) {
       BOOST_LOG(info) << "Clipboard sharing is not supported on this platform"sv;
@@ -2000,22 +2014,25 @@ namespace nvhttp {
     clipboard_sync->start();
     add_clipboard_endpoints(https_server, clipboard_sync);
 
-    push_channel::policy_t microphone_policy;
-    microphone_policy.enabled = []() {
+    auto microphone_policy = make_channel_policy([]() {
       return config::input.mic_passthrough;
-    };
-    microphone_policy.authorize = [](const std::string &cert_pem) {
-      return authorized_client_name(cert_pem);
-    };
-    microphone_policy.streaming = [](const std::string &cert_pem) {
-      return rtsp_stream::has_active_session_for_cert(cert_pem);
-    };
+    });
     auto microphone_passthrough = std::make_shared<microphone::service_t>(platf::make_microphone_output(config::input.mic_device), std::move(microphone_policy));
     if (config::input.mic_passthrough && !microphone_passthrough->supported()) {
       BOOST_LOG(info) << "Microphone passthrough is not supported on this platform"sv;
     }
     microphone_passthrough->start();
-    add_microphone_endpoints(https_server, microphone_passthrough);
+    add_channel_endpoint(https_server, microphone::RESOURCE_PATH, microphone_passthrough);
+
+    // Gestures are pointer input: turning the mouse off turns them off too.
+    auto trackpad_policy = make_channel_policy([]() {
+      return config::input.trackpad_gestures && config::input.mouse;
+    });
+    auto trackpad_gestures = std::make_shared<trackpad::service_t>(platf::make_trackpad_injector(), std::move(trackpad_policy));
+    if (config::input.trackpad_gestures && !trackpad_gestures->supported()) {
+      BOOST_LOG(info) << "Trackpad gestures are not supported on this platform"sv;
+    }
+    add_channel_endpoint(https_server, trackpad::RESOURCE_PATH, trackpad_gestures);
 
     https_server.config.reuse_address = true;
     https_server.config.address = net::get_bind_address(address_family);
@@ -2063,6 +2080,7 @@ namespace nvhttp {
     clipboard_sync->stop();
     clipboard_service.reset();
     microphone_passthrough->stop();
+    trackpad_gestures->stop();
   }
 
   void erase_all_clients() {
@@ -2207,7 +2225,8 @@ namespace nvhttp {
       const std::string &private_key_file,
       std::shared_ptr<SimpleWeb::ScopeRunner> &handler_scope,
       const std::shared_ptr<clipboard::service_t> &service,
-      const std::shared_ptr<microphone::service_t> &microphone_service
+      const std::shared_ptr<microphone::service_t> &microphone_service,
+      const std::shared_ptr<trackpad::service_t> &trackpad_service
     ) {
       /**
        * @brief Expose the production HTTPS handler scope to clipboard tests.
@@ -2223,7 +2242,10 @@ namespace nvhttp {
       server->on_verify_failed = respond_client_not_authorized;
       add_clipboard_endpoints(*server, service);
       if (microphone_service) {
-        add_microphone_endpoints(*server, microphone_service);
+        add_channel_endpoint(*server, microphone::RESOURCE_PATH, microphone_service);
+      }
+      if (trackpad_service) {
+        add_channel_endpoint(*server, trackpad::RESOURCE_PATH, trackpad_service);
       }
       handler_scope = server->handler_runner;
       return server;

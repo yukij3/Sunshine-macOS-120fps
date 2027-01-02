@@ -61,6 +61,7 @@
 #include "src/microphone.h"
 #include "src/platform/common.h"
 #include "src/platform/permissions.h"
+#include "src/trackpad.h"
 #include "src/utility.h"
 #include "utf_utils.h"
 
@@ -1200,6 +1201,15 @@ namespace platf {
    * @return nullptr.
    */
   std::unique_ptr<microphone::output_t> make_microphone_output([[maybe_unused]] const std::string &device) {
+    return nullptr;
+  }
+
+  /**
+   * @brief Trackpad gestures are not implemented on Windows hosts yet.
+   *
+   * @return nullptr.
+   */
+  std::unique_ptr<trackpad::injector_t> make_trackpad_injector() {
     return nullptr;
   }
 

@@ -850,6 +850,39 @@ consent prompt for directory ACLs, so the Web UI shows setup steps for correctin
     </tr>
 </table>
 
+### trackpad_gestures
+
+<table>
+    <tr>
+        <td>Description</td>
+        <td colspan="2">
+            Play the trackpad gestures of a paired Mac client on the host while it streams: smooth scrolling with
+            momentum, pinch, rotate, smart zoom, and the multi-finger swipes for Spaces, Mission Control, Launchpad and
+            show desktop.
+            <br>
+            Only a client whose certificate Sunshine trusts from pairing can use it, and only while that client has
+            an active stream. Clients connect on the GameStream HTTPS port (47984 by default), so no extra port is
+            opened. Gestures are mouse input: they also stop when [mouse](#mouse) is disabled.
+            <br>
+            The client needs support for the trackpad channel. Official Moonlight clients keep using the scroll wheel.
+            See [Trackpad gestures](trackpad.md) for the protocol.
+            @note{This option only applies when using macOS. The system swipes are verified on macOS 27 only.}
+        </td>
+    </tr>
+    <tr>
+        <td>Default</td>
+        <td colspan="2">@code{}
+            enabled
+            @endcode</td>
+    </tr>
+    <tr>
+        <td>Example</td>
+        <td colspan="2">@code{}
+            trackpad_gestures = disabled
+            @endcode</td>
+    </tr>
+</table>
+
 ### keybindings
 
 <table>

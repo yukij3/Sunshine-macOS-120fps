@@ -872,6 +872,8 @@ namespace config {
 
     true,  // microphone passthrough
     {},  // microphone passthrough device: the Sunshine Microphone driver
+
+    true,  // trackpad gestures
   };
 
   /**
@@ -1938,6 +1940,7 @@ namespace config {
     bool_f(vars, "clipboard_sync", input.clipboard_sync);
     bool_f(vars, "mic_passthrough", input.mic_passthrough);
     string_f(vars, "mic_device", input.mic_device);
+    bool_f(vars, "trackpad_gestures", input.trackpad_gestures);
 
     bool_f(vars, "notify_pre_releases", sunshine.notify_pre_releases);
     bool_f(vars, "system_tray", sunshine.system_tray);
