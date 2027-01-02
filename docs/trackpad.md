@@ -40,7 +40,7 @@ big-endian. Unknown types are skipped, and extra bytes after a known body are ig
 ## Rules
 
 - A gesture never stays open. The host cancels it when the channel closes, the stream ends, or 500 ms pass without a
-  frame for a swipe, magnify or rotate (held fingers: the client repeats the last value every 100 ms). The client
+  frame for a swipe, magnify or rotate (held fingers: every 100 ms the client repeats the swipe progress, or sends a zero delta). The client
   sends cancelled when its window loses focus.
 - TCP_NODELAY on both ends. When the connection lags, the client merges queued "changed" frames (sum deltas, keep the
   latest progress) and never drops began, ended or cancelled.
