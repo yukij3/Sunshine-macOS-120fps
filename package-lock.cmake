@@ -80,9 +80,13 @@ CPMDeclarePackage(libvirtualhid
         # Windows compiles a source file from this submodule.
         GIT_SUBMODULES third-party/lizardbyte-common
         GIT_SUBMODULES_RECURSE FALSE
-        # macOS: make lone Control/Option/Command/Shift presses reach the HID system state.
+        # macOS: make lone Control/Option/Command/Shift presses reach the HID system state, and carry scroll
+        # fractions so that small high-resolution wheel deltas add up.
+        # After changing this list, delete _deps/libvirtualhid-* from existing build directories: CMake runs the
+        # patch step again on the patched sources, and patch then reverses what is already applied.
         # PATCHES takes every argument after it, so keep it last.
         PATCHES "${PATCH_DIRECTORY}/libvirtualhid-macos-modifiers.patch"
+                "${PATCH_DIRECTORY}/libvirtualhid-macos-scroll-remainder.patch"
 )
 
 # moonlight-common-c

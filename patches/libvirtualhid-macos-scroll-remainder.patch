@@ -1,0 +1,127 @@
+--- a/src/platform/macos/macos_backend.cpp	2027-01-02 02:21:32
++++ b/src/platform/macos/macos_backend.cpp	2027-01-02 02:35:12
+@@ -414,16 +414,26 @@
+     /**
+      * @brief Convert a high-resolution wheel delta to CoreGraphics scroll pixels.
+      *
++     * The fraction of a pixel that is left over is added to the next delta, so that small deltas add up instead of
++     * vanishing. A full detent is always a whole number of pixels and leaves the remainder as it was.
++     *
+      * @param high_resolution_distance Wheel delta in high-resolution units.
+      * @param pixels_per_line Pixel distance represented by one logical line.
+      * @param lines_per_detent Logical lines represented by one wheel detent.
++     * @param remainder Distance carried between the calls for one axis, in 1/120 pixel. Dropped when the direction changes.
+      * @return Pixel distance to send to CoreGraphics.
+      */
+-    inline int scroll_pixels(std::int32_t high_resolution_distance, int pixels_per_line, int lines_per_detent) {
++    inline int scroll_pixels(std::int32_t high_resolution_distance, int pixels_per_line, int lines_per_detent, std::int64_t &remainder) {
+       const auto scaled_pixels = static_cast<std::int64_t>(high_resolution_distance) *
+                                  std::max(1, pixels_per_line) *
+                                  std::max(1, lines_per_detent);
+-      return static_cast<int>(scaled_pixels / wheel_delta);
++      if ((scaled_pixels > 0 && remainder < 0) || (scaled_pixels < 0 && remainder > 0)) {
++        remainder = 0;
++      }
++      remainder += scaled_pixels;
++      const auto pixels = remainder / wheel_delta;
++      remainder %= wheel_delta;
++      return static_cast<int>(pixels);
+     }
+ 
+     /**
+@@ -941,11 +951,11 @@
+         return status;
+       }
+ 
+-      OperationStatus submit_scroll(std::int32_t high_resolution_vertical, std::int32_t high_resolution_horizontal) const {
++      OperationStatus submit_scroll(std::int32_t high_resolution_vertical, std::int32_t high_resolution_horizontal) {
+         const auto source_pixels_per_line = CGEventSourceGetPixelsPerLine(state_->source);
+         const auto pixels_per_line = source_pixels_per_line > 0 ? static_cast<int>(source_pixels_per_line + 0.5) : 10;
+-        const auto vertical = scroll_pixels(high_resolution_vertical, pixels_per_line, state_->scroll_lines_per_detent_value);
+-        const auto horizontal = scroll_pixels(high_resolution_horizontal, pixels_per_line, state_->scroll_lines_per_detent_value);
++        const auto vertical = scroll_pixels(high_resolution_vertical, pixels_per_line, state_->scroll_lines_per_detent_value, vertical_scroll_remainder_);
++        const auto horizontal = scroll_pixels(high_resolution_horizontal, pixels_per_line, state_->scroll_lines_per_detent_value, horizontal_scroll_remainder_);
+         if (vertical == 0 && horizontal == 0) {
+           return OperationStatus::success();
+         }
+@@ -964,6 +974,8 @@
+       std::shared_ptr<MacosInputState> state_;
+       PointerViewport viewport_;  ///< Requested screen geometry, with zero dimensions selecting the current main display.
+       CGRect viewport_bounds_ {};  ///< CoreGraphics bounds resolved for the current mouse submission.
++      std::int64_t vertical_scroll_remainder_ = 0;  ///< Vertical distance not scrolled yet, in 1/120 pixel.
++      std::int64_t horizontal_scroll_remainder_ = 0;  ///< Horizontal distance not scrolled yet, in 1/120 pixel.
+       std::array<bool, 3> mouse_down_ {};
+       std::array<std::array<std::chrono::steady_clock::time_point, 2>, 3> last_mouse_event_ {};
+       std::mutex mutex_;
+--- a/tests/fixtures/include/fixtures/macos_backend_test_hooks.hpp	2027-01-02 02:21:30
++++ b/tests/fixtures/include/fixtures/macos_backend_test_hooks.hpp	2027-01-02 02:35:12
+@@ -182,9 +182,10 @@
+    * @param high_resolution_distance Wheel delta in high-resolution units.
+    * @param pixels_per_line Pixel distance represented by one logical line.
+    * @param lines_per_detent Logical lines represented by one wheel detent.
++   * @param remainder Distance carried between the calls for one axis, in 1/120 pixel.
+    * @return Pixel distance to send to CoreGraphics.
+    */
+-  int macos_backend_scroll_pixels(std::int32_t high_resolution_distance, int pixels_per_line, int lines_per_detent);
++  int macos_backend_scroll_pixels(std::int32_t high_resolution_distance, int pixels_per_line, int lines_per_detent, std::int64_t &remainder);
+ 
+   /**
+    * @brief Convert an absolute mouse event to a macOS display location.
+--- a/tests/fixtures/macos_backend_test_hooks.cpp	2027-01-02 02:21:30
++++ b/tests/fixtures/macos_backend_test_hooks.cpp	2027-01-02 02:35:12
+@@ -300,8 +300,8 @@
+     return macos::scroll_lines_per_detent(scale);
+   }
+ 
+-  int macos_backend_scroll_pixels(std::int32_t high_resolution_distance, int pixels_per_line, int lines_per_detent) {
+-    return macos::scroll_pixels(high_resolution_distance, pixels_per_line, lines_per_detent);
++  int macos_backend_scroll_pixels(std::int32_t high_resolution_distance, int pixels_per_line, int lines_per_detent, std::int64_t &remainder) {
++    return macos::scroll_pixels(high_resolution_distance, pixels_per_line, lines_per_detent, remainder);
+   }
+ 
+   MacosPoint macos_backend_absolute_mouse_location(
+--- a/tests/unit/test_macos_backend.cpp	2027-01-02 02:21:30
++++ b/tests/unit/test_macos_backend.cpp	2027-01-02 02:35:12
+@@ -162,9 +162,39 @@
+   EXPECT_EQ(lvh::detail::test::macos_backend_scroll_lines_per_detent(0.0), 1);
+   EXPECT_EQ(lvh::detail::test::macos_backend_scroll_lines_per_detent(0.3125), 5);
+   EXPECT_EQ(lvh::detail::test::macos_backend_scroll_lines_per_detent(1.0), 14);
+-  EXPECT_EQ(lvh::detail::test::macos_backend_scroll_pixels(120, 10, 5), 50);
+-  EXPECT_EQ(lvh::detail::test::macos_backend_scroll_pixels(-240, 10, 5), -100);
+-  EXPECT_EQ(lvh::detail::test::macos_backend_scroll_pixels(120, 0, 0), 1);
++  std::int64_t remainder = 0;
++  EXPECT_EQ(lvh::detail::test::macos_backend_scroll_pixels(120, 10, 5, remainder), 50);
++  EXPECT_EQ(lvh::detail::test::macos_backend_scroll_pixels(-240, 10, 5, remainder), -100);
++  EXPECT_EQ(lvh::detail::test::macos_backend_scroll_pixels(120, 0, 0, remainder), 1);
++  EXPECT_EQ(remainder, 0);
++}
++
++TEST_F(MacosBackendTest, CarriesScrollFractionsToTheNextDelta) {
++  // One unit is 50/120 pixel: the third one completes a pixel, and a full detent's worth adds up to the detent.
++  std::int64_t remainder = 0;
++  EXPECT_EQ(lvh::detail::test::macos_backend_scroll_pixels(1, 10, 5, remainder), 0);
++  EXPECT_EQ(lvh::detail::test::macos_backend_scroll_pixels(1, 10, 5, remainder), 0);
++  EXPECT_EQ(lvh::detail::test::macos_backend_scroll_pixels(1, 10, 5, remainder), 1);
++  int total = 1;
++  for (int i = 3; i < 120; ++i) {
++    total += lvh::detail::test::macos_backend_scroll_pixels(1, 10, 5, remainder);
++  }
++  EXPECT_EQ(total, 50);
++  EXPECT_EQ(remainder, 0);
++
++  // A detent is the same event whatever was left over before it, and leaves that untouched.
++  EXPECT_EQ(lvh::detail::test::macos_backend_scroll_pixels(2, 10, 5, remainder), 0);
++  EXPECT_EQ(remainder, 100);
++  EXPECT_EQ(lvh::detail::test::macos_backend_scroll_pixels(120, 10, 5, remainder), 50);
++  EXPECT_EQ(remainder, 100);
++
++  // The other axis reports zero and changes nothing; a change of direction drops the remainder.
++  EXPECT_EQ(lvh::detail::test::macos_backend_scroll_pixels(0, 10, 5, remainder), 0);
++  EXPECT_EQ(remainder, 100);
++  EXPECT_EQ(lvh::detail::test::macos_backend_scroll_pixels(-1, 10, 5, remainder), 0);
++  EXPECT_EQ(remainder, -50);
++  EXPECT_EQ(lvh::detail::test::macos_backend_scroll_pixels(-120, 10, 5, remainder), -50);
++  EXPECT_EQ(remainder, -50);
+ }
+ 
+ TEST_F(MacosBackendTest, ConvertsAbsoluteMouseCoordinates) {
