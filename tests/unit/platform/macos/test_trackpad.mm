@@ -39,6 +39,15 @@ namespace {
   using trackpad::swipe_kind_e;
 
   /**
+   * @brief What AppKit reads from the gesture event of a finger scroll.
+   */
+  struct scroll_gesture_t {
+    std::int64_t phase = 0;  ///< Phase bits.
+    double dx = 0;  ///< Horizontal finger distance.
+    double dy = 0;  ///< Vertical finger distance.
+  };
+
+  /**
    * @brief An injector whose events are kept instead of posted.
    */
   struct MacosTrackpadTest: BaseTest {
@@ -89,6 +98,23 @@ namespace {
       return out;
     }
 
+    /**
+     * @brief Split off the scroll gesture that follows the wheel event of a finger scroll.
+     *
+     * @return Values of the gesture; its phase is zero when the last event is not a scroll gesture.
+     */
+    scroll_gesture_t take_gesture() {
+      scroll_gesture_t out;
+      if (!events.empty() && CGEventGetType(events.back()) == 29 && CGEventGetIntegerValueField(events.back(), static_cast<CGEventField>(110)) == 6) {
+        out.phase = CGEventGetIntegerValueField(events.back(), static_cast<CGEventField>(132));
+        out.dx = CGEventGetDoubleValueField(events.back(), static_cast<CGEventField>(118));
+        out.dy = CGEventGetDoubleValueField(events.back(), static_cast<CGEventField>(119));
+        CFRelease(events.back());
+        events.pop_back();
+      }
+      return out;
+    }
+
     std::vector<CGEventRef> events;  ///< Events that were posted.
     bool natural = true;  ///< Host's natural scrolling setting.
   };
@@ -125,6 +151,7 @@ namespace {
     };
     for (const auto &[phase, expected] : phases) {
       injector->scroll({.phase = phase, .dx = 3, .dy = -7});
+      take_gesture();
       NSEvent *event = take();
       ASSERT_NE(event, nil);
       EXPECT_EQ(event.type, NSEventTypeScrollWheel);
@@ -149,19 +176,23 @@ namespace {
 
   TEST_F(MacosTrackpadTest, KeepsFractionsOfAPointWithoutLosingPhases) {
     auto injector = make();
-    injector->scroll({.phase = phase_e::began, .dy = 0.5});
+    const auto finger = [&](phase_e phase, double dy) {
+      injector->scroll({.phase = phase, .dy = dy});
+      EXPECT_NE(take_gesture().phase, 0) << "the fingers are reported even when nothing scrolls";
+    };
+    finger(phase_e::began, 0.5);
     EXPECT_EQ(take().phase, NSEventPhaseBegan);
-    injector->scroll({.phase = phase_e::changed, .dy = 0.25});
+    finger(phase_e::changed, 0.25);
     EXPECT_TRUE(events.empty());
-    injector->scroll({.phase = phase_e::changed, .dy = 0.25});
+    finger(phase_e::changed, 0.25);
     EXPECT_DOUBLE_EQ(take().scrollingDeltaY, 1);
-    injector->scroll({.phase = phase_e::changed, .dy = 0.75});
+    finger(phase_e::changed, 0.75);
     EXPECT_TRUE(events.empty());
-    injector->scroll({.phase = phase_e::ended});
+    finger(phase_e::ended, 0);
     EXPECT_EQ(take().phase, NSEventPhaseEnded);
 
     // A new gesture does not inherit the remainder.
-    injector->scroll({.phase = phase_e::began, .dy = 0.5});
+    finger(phase_e::began, 0.5);
     EXPECT_DOUBLE_EQ(take().scrollingDeltaY, 0);
 
     // Steps without any phase scroll like a wheel that reports points.
@@ -171,6 +202,36 @@ namespace {
     NSEvent *event = take();
     EXPECT_EQ(event.phase, NSEventPhaseNone);
     EXPECT_DOUBLE_EQ(event.scrollingDeltaX, 4);
+  }
+
+  TEST_F(MacosTrackpadTest, ReportsTheFingersOfAScrollAsAGesture) {
+    auto injector = make();
+    const std::map<phase_e, std::int64_t> phases {
+      {phase_e::may_begin, 128},
+      {phase_e::began, 1},
+      {phase_e::changed, 2},
+      {phase_e::ended, 4},
+      {phase_e::cancelled, 8},
+    };
+    for (const auto &[phase, expected] : phases) {
+      injector->scroll({.phase = phase, .dx = 10.5, .dy = -2});
+      ASSERT_EQ(events.size(), 2u);
+      EXPECT_EQ(CGEventGetType(events[0]), kCGEventScrollWheel);
+      const auto gesture = take_gesture();
+      EXPECT_EQ(gesture.phase, expected);
+      EXPECT_NEAR(gesture.dx, 17.535, 1e-3) << "not rounded to whole points";
+      EXPECT_NEAR(gesture.dy, -3.34, 1e-3);
+      clear();
+    }
+
+    // No fingers are on the trackpad during momentum, nor on a wheel.
+    for (const auto phase : {phase_e::began, phase_e::changed, phase_e::ended}) {
+      injector->scroll({.momentum = phase, .dx = 5});
+      EXPECT_EQ(events.size(), 1u);
+      EXPECT_EQ(take().type, NSEventTypeScrollWheel);
+    }
+    injector->scroll({.dx = 5});
+    EXPECT_EQ(events.size(), 1u);
   }
 
   TEST_F(MacosTrackpadTest, MagnifiesRotatesAndSmartZooms) {

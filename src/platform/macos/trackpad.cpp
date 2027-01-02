@@ -37,6 +37,8 @@ namespace platf::trackpad_input {
     constexpr auto FIELD_HID_TYPE = static_cast<CGEventField>(110);  ///< HID event type of a gesture.
     constexpr auto FIELD_ZOOM = static_cast<CGEventField>(113);  ///< Change of the scale factor.
     constexpr auto FIELD_ROTATION = static_cast<CGEventField>(114);  ///< Change of the angle in degrees.
+    constexpr auto FIELD_SCROLL_X = static_cast<CGEventField>(118);  ///< Horizontal finger distance of a scroll gesture.
+    constexpr auto FIELD_SCROLL_Y = static_cast<CGEventField>(119);  ///< Vertical finger distance of a scroll gesture.
     constexpr auto FIELD_SWIPE_MOTION = static_cast<CGEventField>(123);  ///< Kind of a Dock swipe.
     constexpr auto FIELD_SWIPE_PROGRESS = static_cast<CGEventField>(124);  ///< Distance of a Dock swipe.
     constexpr auto FIELD_SWIPE_VELOCITY_X = static_cast<CGEventField>(129);  ///< Release velocity of a Dock swipe.
@@ -45,6 +47,7 @@ namespace platf::trackpad_input {
     constexpr auto FIELD_SWIPE_PROGRESS_BITS = static_cast<CGEventField>(135);  ///< Distance again, as the bits of a float.
 
     constexpr std::uint32_t HID_ROTATION = 5;  ///< kIOHIDEventTypeRotation.
+    constexpr std::uint32_t HID_SCROLL = 6;  ///< kIOHIDEventTypeScroll.
     constexpr std::uint32_t HID_ZOOM = 8;  ///< kIOHIDEventTypeZoom.
     constexpr std::uint32_t HID_VELOCITY = 9;  ///< kIOHIDEventTypeVelocity.
     constexpr std::uint32_t HID_ZOOM_TOGGLE = 22;  ///< kIOHIDEventTypeZoomToggle.
@@ -57,6 +60,10 @@ namespace platf::trackpad_input {
     constexpr std::uint32_t HID_FIELD_VELOCITY_Y = HID_VELOCITY << 16 | 1;  ///< kIOHIDEventFieldVelocityY.
     constexpr CFIndex HID_FLAVOR_DOCK = 3;  ///< kIOHIDGestureFlavorDockPrimary.
     constexpr int HID_PHASE_SHIFT = 24;  ///< kIOHIDEventEventOptionPhaseShift.
+
+    /// Finger distance per scrolled point. AppKit turns 1000 units into a whole page swipe. The value is the one Mac
+    /// Mouse Fix uses: light flicks turn the page, and short slow drags fall back.
+    constexpr double SCROLL_GESTURE_SCALE = 1.67;
 
     /// Speed in progress per second from which fingers moving back mean that the swipe is called off. Fingers held
     /// still report up to about 0.3, a flick 2 and more.
@@ -319,11 +326,24 @@ namespace platf::trackpad_input {
     const auto dx = scroll_x.add(event.dx);
     const auto dy = scroll_y.add(event.dy);
     const auto step = event.momentum == phase_e::none ? event.phase : event.momentum;
-    if (dx == 0 && dy == 0 && (step == phase_e::changed || step == phase_e::none)) {
-      // Less than a point so far; the accumulators keep it.
-      return;
+    // A step of less than a point so far stays in the accumulators.
+    if (dx != 0 || dy != 0 || (step != phase_e::changed && step != phase_e::none)) {
+      post_wheel(event, dx, dy);
     }
 
+    // A trackpad reports the fingers a second time, as a gesture. Apps scroll by the wheel event, but AppKit takes the
+    // distance and speed of a swipe between pages from the gesture; without it every swipe falls back.
+    if (event.phase != phase_e::none) {
+      auto gesture = make_gesture(HID_SCROLL, event.phase);
+      if (gesture) {
+        CGEventSetDoubleValueField(gesture.get(), FIELD_SCROLL_X, event.dx * SCROLL_GESTURE_SCALE);
+        CGEventSetDoubleValueField(gesture.get(), FIELD_SCROLL_Y, event.dy * SCROLL_GESTURE_SCALE);
+      }
+      deliver(options, gesture);
+    }
+  }
+
+  void injector_t::post_wheel(const scroll_t &event, std::int32_t dx, std::int32_t dy) {
     event_ptr scroll {CGEventCreateScrollWheelEvent(nullptr, kCGScrollEventUnitPixel, 2, dy, dx)};
     if (scroll) {
       CGEventSetIntegerValueField(scroll.get(), kCGScrollWheelEventIsContinuous, 1);

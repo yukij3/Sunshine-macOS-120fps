@@ -84,6 +84,15 @@ namespace platf::trackpad_input {
     void swipe(const swipe_t &event) override;
 
   private:
+    /**
+     * @brief Post the scroll wheel event of a scroll step.
+     *
+     * @param event Scroll step.
+     * @param dx Whole points to scroll horizontally.
+     * @param dy Whole points to scroll vertically.
+     */
+    void post_wheel(const scroll_t &event, std::int32_t dx, std::int32_t dy);
+
     options_t options;  ///< Environment.
     point_accumulator_t scroll_x;  ///< Horizontal scroll remainder.
     point_accumulator_t scroll_y;  ///< Vertical scroll remainder.
