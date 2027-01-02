@@ -220,9 +220,9 @@ jobs:
             -DBUILD_WERROR=ON \
             -DCMAKE_BUILD_TYPE=RelWithDebInfo \
             -DSUNSHINE_ASSETS_DIR=assets \
-            -DSUNSHINE_PUBLISHER_NAME="LizardByte" \
-            -DSUNSHINE_PUBLISHER_WEBSITE="https://app.lizardbyte.dev" \
-            -DSUNSHINE_PUBLISHER_ISSUE_URL="https://app.lizardbyte.dev/support"
+            -DSUNSHINE_PUBLISHER_NAME="Dmitry Tretyakov" \
+            -DSUNSHINE_PUBLISHER_WEBSITE="https://github.com/yukij3/farshine" \
+            -DSUNSHINE_PUBLISHER_ISSUE_URL="https://github.com/yukij3/farshine/issues"
           echo "::add-matcher::.github/matchers/gcc.json"
           ninja -C build
           echo "::remove-matcher owner=gcc::"

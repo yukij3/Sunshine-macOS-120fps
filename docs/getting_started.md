@@ -455,6 +455,11 @@ brew uninstall sunshine
    | AMD64/x64 (Intel/AMD) | [Sunshine-Windows-AMD64-installer.msi](https://github.com/SunshineStream/Sunshine/releases/latest/download/Sunshine-Windows-AMD64-installer.msi) |
    | ARM64                 | [Sunshine-Windows-ARM64-installer.msi](https://github.com/SunshineStream/Sunshine/releases/latest/download/Sunshine-Windows-ARM64-installer.msi) |
 
+> [!NOTE]
+> The installer and the executables of this fork are not signed. Windows SmartScreen warns about an unknown publisher
+> when you open a downloaded installer: choose **More info**, then **Run anyway**. The User Account Control prompt also
+> says *Unknown publisher*.
+
 > [!TIP]
 > Installer logs can be found in the following directory:
 > `%%TEMP%/Sunshine/logs/install/`

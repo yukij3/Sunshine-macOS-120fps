@@ -59,6 +59,9 @@ execute_process(COMMAND cmd.exe /c mklink /J "${shaders_in_build_dest_native}" "
 
 set(CPACK_PACKAGE_ICON "${CMAKE_SOURCE_DIR}\\\\sunshine.ico")
 
+# The installer names the publisher of this build, like the version metadata of sunshine.exe.
+set(CPACK_PACKAGE_VENDOR "${SUNSHINE_PUBLISHER_NAME}")
+
 # The name of the directory that will be created in C:/Program files/
 set(CPACK_PACKAGE_INSTALL_DIRECTORY "${CPACK_PACKAGE_NAME}")
 
