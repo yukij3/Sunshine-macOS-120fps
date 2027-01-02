@@ -5,6 +5,14 @@
   </picture>
 </p>
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/farshine-header-dark.svg">
+    <img src="docs/images/farshine-header.svg" width="720"
+         alt="The app icons of Farshine Host, on the dark side of the remote Mac, and of Farshine, on the light side of your Mac, joined by one orange beam.">
+  </picture>
+</p>
+
 # Farshine Host
 
 Work on a remote Mac as if it were local. Farshine Host runs on that Mac, and the
@@ -186,6 +194,16 @@ On a Mac without a monitor, use a virtual display in a 1x (non-HiDPI) mode. A Hi
 1. Open Farshine or Moonlight and select the Mac. If it is not listed, add it by address.
 2. The client shows a PIN. In the host's web UI, open **PIN**, type it and give the device a name.
 3. Back in the client, open **Desktop**.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/farshine-pairing-dark.svg">
+    <img src="docs/images/farshine-pairing.svg" width="480"
+         alt="A four-digit code shown on your Mac, on the light side, and four empty places for it on the remote Mac, on the dark side.">
+  </picture>
+  <br>
+  <em>The code the client shows is typed into the host's web UI.</em>
+</p>
 
 Farshine on macOS shares settings and pairings with official Moonlight, so a Mac that is already paired needs nothing
 more. Don't stream from the same host with both at once, because the host sees them as one client.
