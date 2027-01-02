@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 316" width="600" height="316" role="img" aria-label="How Farshine Host and the client connect">
+  <title>How Farshine Host and the client connect</title>
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">
+    <path fill="#3A3836" d="M56 0H164C180.12 0 188.19 0 196.87 2.74C206.34 6.19 213.81 13.66 217.26 23.13C220 31.81 220 39.88 220 56V180C220 196.12 220 204.19 217.26 212.87C213.81 222.34 206.34 229.81 196.87 233.26C188.19 236 180.12 236 164 236H56C39.88 236 31.81 236 23.13 233.26C13.66 229.81 6.19 222.34 2.74 212.87C0 204.19 0 196.12 0 180V56C0 39.88 0 31.81 2.74 23.13C6.19 13.66 13.66 6.19 23.13 2.74C31.81 0 39.88 0 56 0Z"/>
+    <path fill="#F8F2E5" d="M436 0H544C560.12 0 568.19 0 576.87 2.74C586.34 6.19 593.81 13.66 597.26 23.13C600 31.81 600 39.88 600 56V180C600 196.12 600 204.19 597.26 212.87C593.81 222.34 586.34 229.81 576.87 233.26C568.19 236 560.12 236 544 236H436C419.88 236 411.81 236 403.13 233.26C393.66 229.81 386.19 222.34 382.74 212.87C380 204.19 380 196.12 380 180V56C380 39.88 380 31.81 382.74 23.13C386.19 13.66 393.66 6.19 403.13 2.74C411.81 0 419.88 0 436 0Z"/>
+    <path fill="#FA480F" d="M25.05 120H578L574.95 134H22Z"/>
+    <text x="22" y="56" font-size="24" font-weight="700" fill="#F8F2E5">Farshine Host</text>
+    <text x="22" y="88" font-size="21" fill="#CBC4B7">remote Mac</text>
+    <text x="22" y="178" font-size="21" fill="#F8F2E5">Sunshine.app</text>
+    <text x="406" y="56" font-size="24" font-weight="700" fill="#242220">Farshine</text>
+    <text x="406" y="88" font-size="21" fill="#625D56">your Mac</text>
+    <text x="406" y="178" font-size="21" fill="#242220">clipboard,</text>
+    <text x="406" y="204" font-size="21" fill="#242220">gestures</text>
+    <text x="300" y="72" font-size="21" fill="#F8F2E5" text-anchor="middle">screen, sound,</text>
+    <text x="300" y="98" font-size="21" fill="#F8F2E5" text-anchor="middle">keys, mouse</text>
+    <text x="300" y="176" font-size="21" fill="#F8F2E5" text-anchor="middle">additions on</text>
+    <text x="300" y="202" font-size="21" fill="#F8F2E5" text-anchor="middle">HTTPS port</text>
+    <text x="300" y="228" font-size="21" fill="#CBC4B7" text-anchor="middle">47984</text>
+    <text x="300" y="280" font-size="21" fill="#CBC4B7" text-anchor="middle">Windows: Moonlight and the companion,</text>
+    <text x="300" y="306" font-size="21" fill="#CBC4B7" text-anchor="middle">for clipboard and microphone</text>
+  </g>
+</svg>

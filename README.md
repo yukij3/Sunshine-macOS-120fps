@@ -7,21 +7,23 @@
 
 # Farshine Host
 
-Farshine Host is a fork of [Sunshine](https://github.com/SunshineStream/Sunshine) for working on a remote Mac as if you
-were sitting at it. It is for people who do desktop work on a Mac over the network, for example on a Mac mini with no
-monitor. With a matching client it adds a shared clipboard, the client's microphone and trackpad gestures to the stream.
+Work on a remote Mac as if it were local. Farshine Host runs on that Mac, and the
+[Farshine](https://github.com/yukij3/farshine-client) client runs on the Mac in front of you.
 
-The project has two parts. This repository is the host, which runs on the remote Mac.
-[Farshine](https://github.com/yukij3/farshine-client), a fork of [Moonlight](https://moonlight-stream.org), runs on the
-computer in front of you.
+- Your trackpad gestures work on the remote Mac: momentum scrolling, pinch, page swipes, and three-finger Spaces and
+  Mission Control after a [short setup](#gesture-setup).
+- Copy on one computer and paste on the other: text, images, HTML and RTF.
+- With the optional [virtual display](#virtual-display), the picture is sharp at the resolution you set in the client,
+  even from a Mac with no monitor.
+- Delay is low: 11.8 ms average processing time on the host at 1440p and 120 fps, on an M2 Pro Mac mini over gigabit
+  Ethernet with [one setting changed](#first-start-and-permissions) ([measurements](docs/macos_upgrade.md#measured)).
+- You pair once. Everything added here uses that pairing, so there is no new port to open and no second sign-in.
 
-The installed app is still called `Sunshine.app` and keeps its bundle identifier
-(`dev.lizardbyte.app.Sunshine`), so macOS permissions and pairings survive. The web UI still says Sunshine too. macOS
-also ties permissions to the code signature, so if the signature changes, for instance when you switch from an official
-Sunshine build, you have to grant them again.
+Plain [Sunshine](https://github.com/SunshineStream/Sunshine) and [Moonlight](https://moonlight-stream.org), which these
+two are forked from, send a trackpad as scroll wheel steps and have no shared clipboard.
 
-Both parts stay compatible with the originals. Official Moonlight can connect to this host, and Farshine can connect to
-an ordinary Sunshine, without the additions that need support on both sides.
+Official Moonlight can connect to this host, and Farshine to an ordinary Sunshine, without the additions that need both
+sides.
 
 ## Platforms
 
@@ -30,28 +32,25 @@ supported.
 
 | Part   | Platform | Status         | How to get it |
 |--------|----------|----------------|---------------|
-| Host   | macOS    | Available      | [Release](#host) or [source](#building) |
+| Host   | macOS    | Available      | [Release](#host) without gestures, or [source](#building) |
 | Host   | Windows  | In development | Not available yet |
 | Client | macOS    | Available      | [Source](#client-on-macos), no release yet |
 | Client | Windows  | In development | Until then, [official Moonlight with the companion](#client-on-windows) |
 
 ## How the parts fit together
 
-```text
- Computer in front of you                          Remote Mac
-+-------------------------------+                 +--------------------------+
-| Farshine (macOS)              |  screen, sound, | Farshine Host            |
-| or Moonlight (Windows)        |  input          | (Sunshine.app)           |
-|                               | <=============> |                          |
-| Farshine: clipboard, gestures |  HTTPS port     | pasteboard, gestures,    |
-| Companion: clipboard, mic     | <=============> | virtual microphone       |
-+-------------------------------+                 +--------------------------+
-```
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/farshine-parts-dark.svg">
+    <img src="docs/images/farshine-parts.svg" width="600"
+         alt="Farshine Host (Sunshine.app) on the remote Mac is connected to Farshine on your Mac. Screen, sound, keyboard and mouse use the Moonlight stream. Clipboard and gestures use the HTTPS port, 47984. On Windows, Moonlight and the companion add clipboard and microphone.">
+  </picture>
+</p>
 
-Streaming uses the ordinary Moonlight protocol. Each addition has its own connection to the HTTPS port that Sunshine
-already listens on (47984 by default). The host accepts it only with the certificate created at pairing, and only while
-that client is streaming, so there is no new port and no second sign-in. The protocols are documented for
-[clipboard](docs/clipboard.md), [microphone](docs/microphone.md) and [trackpad gestures](docs/trackpad.md).
+Streaming uses the ordinary Moonlight protocol. Clipboard, microphone and gestures each open their own connection to the
+HTTPS port that Sunshine already listens on (47984 by default). The host accepts them only with the certificate created
+at pairing, and only while that client is streaming. The protocols are documented for [clipboard](docs/clipboard.md),
+[microphone](docs/microphone.md) and [trackpad gestures](docs/trackpad.md).
 
 ## Features by client
 
@@ -118,14 +117,18 @@ latest as of January 2027, does not include trackpad gestures. If you want them,
 
 4. Open `Sunshine.app`.
 
+The app keeps Sunshine's name (`Sunshine.app`, and the web UI says Sunshine) and bundle identifier
+(`dev.lizardbyte.app.Sunshine`), so macOS permissions and pairings carry over. Permissions are also tied to the code
+signature, so if it changes, for instance when you switch from an official Sunshine build, grant them again.
+
 The same release has `Sunshine-macos-tools.zip`, with the two optional parts below already built. Remove the quarantine
 mark from the unzipped folder too. If you build from source, run each part's `build.sh` before its `install.sh`.
 
 ### Virtual display
 
 Without a virtual display, the host streams the Mac's display at that display's own size. The VDisplay tool adds one
-that takes the resolution and frame rate of each client that connects, which is useful on a Mac without a monitor. It
-relies on `CGVirtualDisplay`, a private Apple API.
+that takes the resolution and frame rate of each client that connects. It relies on `CGVirtualDisplay`, a private Apple
+API.
 
 Run `tools/virtual-display/install.sh` as the user who runs Sunshine, without `sudo`. Then add its prep command to the
 Desktop application as described in [Virtual display](docs/virtual_display.md#setup).
@@ -192,8 +195,8 @@ settings. Turn it on for desktop work.
 
 ## Gesture setup
 
-Gestures need Farshine on a Mac. By default macOS uses three and four fingers for Spaces and Mission Control. Farshine
-can see those touches but cannot stop macOS from acting on them, so it forwards only the swipes that macOS leaves free.
+Gestures need Farshine on a Mac. By default macOS uses three and four fingers for Spaces and Mission Control, and
+Farshine cannot stop it from acting on them, so it forwards only the swipes that macOS leaves free.
 
 On the Mac in front of you, move the system gestures to four fingers in **System Settings > Trackpad > More Gestures**:
 
@@ -203,8 +206,15 @@ On the Mac in front of you, move the system gestures to four fingers in **System
 | Mission Control | Swipe Up with Four Fingers |
 | App Exposé | Swipe Down with Four Fingers, or Off |
 
-Three fingers then switch Spaces and open Mission Control on the remote Mac, and four fingers still work locally. Turn
-off **Three finger drag** in the accessibility settings if you use it, since it takes three fingers away again.
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/farshine-gestures-dark.svg">
+    <img src="docs/images/farshine-gestures.svg" width="600"
+         alt="After this change, three-finger swipes on the Mac in front of you switch Spaces and open Mission Control on the remote Mac. Four-finger swipes stay on the Mac in front of you.">
+  </picture>
+</p>
+
+Turn off **Three finger drag** in the accessibility settings if you use it, since it takes three fingers away again.
 
 Farshine never changes these settings. It reads them when a stream starts and when its window becomes active.
 Two-finger scrolling and pinching need no setup. Gestures are on by default on both sides: **Send trackpad gestures to
@@ -228,9 +238,6 @@ On the host, in the web UI or `sunshine.conf`:
   sets no cap.
 - [`fec_percentage`](docs/configuration.md#fec_percentage) (default 20) is the amount of error correction data. A higher
   value recovers from more packet loss and uses more bandwidth.
-
-The additions run over TCP. When the connection lags, Farshine merges queued gesture updates and still delivers the
-start and end of each gesture. Large clipboard items take longer to arrive.
 
 ## Troubleshooting
 
