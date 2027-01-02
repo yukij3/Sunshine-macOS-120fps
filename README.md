@@ -1,578 +1,311 @@
-<div align="center">
-  <img
-    src="sunshine.svg"
-    alt="Sunshine icon"
-    width="256"
-/>
-  <h1 align="center">Sunshine</h1>
-  <h4 align="center">Self-hosted game stream host for Moonlight.</h4>
-</div>
+<!-- Logo placeholder. Uncomment and set the path when the logo is ready.
+<p align="center"><img src="docs/images/farshine-logo.svg" alt="Farshine logo" width="160"></p>
+-->
 
-<div align="center">
-  <!-- Keep whitespace outside the badge links to avoid an underlined gap. -->
-  <!-- Use raw HTML aliases to keep Doxygen's emitted comment delimiters balanced. -->
-  <!--! @htmlonly_start -->
-  <a href="https://www.star-history.com/sunshinestream/sunshine"><picture><source
-    media="(prefers-color-scheme: dark)"
-    srcset="https://api.star-history.com/badge?repo=sunshinestream/sunshine&type=rank&theme=dark"
-  /><source
-    media="(prefers-color-scheme: light)"
-    srcset="https://api.star-history.com/badge?repo=sunshinestream/sunshine&type=rank"
-  /><img
-    alt="Star History Rank"
-    src="https://api.star-history.com/badge?repo=sunshinestream/sunshine&type=rank"
-  /></picture></a>
-  <a href="https://www.star-history.com/sunshinestream/sunshine"><picture><source
-    media="(prefers-color-scheme: dark)"
-    srcset="https://api.star-history.com/badge?repo=sunshinestream/sunshine&type=trending&theme=dark"
-  /><source
-    media="(prefers-color-scheme: light)"
-    srcset="https://api.star-history.com/badge?repo=sunshinestream/sunshine&type=trending"
-  /><img
-    alt="GitHub Trending Repository of the Day"
-    src="https://api.star-history.com/badge?repo=sunshinestream/sunshine&type=trending"
-  /></picture></a><br><br>
-  <!--! @htmlonly_end -->
-  <a href="https://github.com/SunshineStream/Sunshine"><img src="https://img.shields.io/github/stars/SunshineStream/Sunshine.svg?logo=github&style=for-the-badge" alt="GitHub stars"></a>
-  <a href="https://github.com/SunshineStream/Sunshine/releases/latest"><img src="https://img.shields.io/github/downloads/SunshineStream/Sunshine/total.svg?style=for-the-badge&logo=github" alt="GitHub Releases"></a>
-  <a href="https://hub.docker.com/r/lizardbyte/sunshine"><img src="https://img.shields.io/docker/pulls/lizardbyte/sunshine.svg?style=for-the-badge&logo=docker" alt="Docker"></a>
-  <a href="https://github.com/orgs/LizardByte/packages/container/package/sunshine"><img src="https://img.shields.io/badge/dynamic/json.svg?url=https%3A%2F%2Fipitio.github.io%2Fbackage%2FLizardByte%2Fsunshine%2Fsunshine.json&query=%24.downloads&label=ghcr%20pulls&style=for-the-badge&logo=github" alt="GHCR"></a>
-  <a href="https://flathub.org/apps/dev.lizardbyte.app.Sunshine"><img src="https://img.shields.io/flathub/downloads/dev.lizardbyte.app.Sunshine.svg?style=for-the-badge&logo=flathub" alt="Flathub installs"></a>
-  <a href="https://flathub.org/apps/dev.lizardbyte.app.Sunshine"><img src="https://img.shields.io/flathub/v/dev.lizardbyte.app.Sunshine.svg?style=for-the-badge&logo=flathub" alt="Flathub Version"></a>
-  <a href="https://github.com/microsoft/winget-pkgs/tree/master/manifests/l/LizardByte/Sunshine"><img src="https://img.shields.io/winget/v/LizardByte.Sunshine.svg?style=for-the-badge&logo=data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAHuSURBVFhH7ZfNTtRQGIYZiMDwN/IrCAqIhMSNKxcmymVwG+5dcDVsWHgDrtxwCYQVl+BChzDEwSnPY+eQ0sxoOz1mQuBNnpyvTdvz9jun5/SrjfxnJUkyQbMEz2ELduF1l0YUA3QyTrMAa2AnPtyOXsELeAYNyKtV2EC3k3lYgTOwg09ghy/BTp7CKBRV844BOpmmMV2+ySb4BmInG7AKY7AHH+EYqqhZo9PPBG/BVDlOizAD/XQFmnoPXzxRQX8M/CCYS48L6RIc4ygGHK9WGg9HZSZMUNRPVwNJGg5Hg2Qgqh4N3FsDsb6EmgYm07iwwvUxstdxJTwgmILf4CfZ6bb5OHANX8GN5x20IVxnG8ge94pt2xpwU3GnCwayF4Q2G2vgFLzHndFzQdk4q77nNfCdwL28qNyMtmEf3A1/QV5FjDiPWo5jrwf8TWZChTlgJvL4F9QL50/A43qVidTvLcuoM2wDQ1+IkgefgUpLcYwMVBqCKNJA2b0gKNocOIITOIef8C/F/CdMbh/GklynsSawKLHS8d9/B1x2LUqsfFyy3TMsWj5A1cLkotDbYO4JjWWZlZEGv8EbOIR1CAVN2eG8W5oNKgxaeC6DmTJjZs7ixUxpznLPLT+v4sXpoMLcLI3mzFSonDXIEI/M3QCIO4YuimBJ/gAAAABJRU5ErkJggg==" alt="Winget Version"></a>
-  <a href="https://github.com/SunshineStream/Sunshine/actions/workflows/ci.yml?query=branch%3Amaster"><img src="https://img.shields.io/github/actions/workflow/status/SunshineStream/Sunshine/ci.yml.svg?branch=master&label=CI%20build&logo=github&style=for-the-badge" alt="GitHub Workflow Status (CI)"></a>
-  <a href="https://github.com/SunshineStream/Sunshine/actions/workflows/localize.yml?query=branch%3Amaster"><img src="https://img.shields.io/github/actions/workflow/status/SunshineStream/Sunshine/localize.yml.svg?branch=master&label=localize%20build&logo=github&style=for-the-badge" alt="GitHub Workflow Status (localize)"></a>
-  <a href="https://codecov.io/gh/SunshineStream/Sunshine"><img src="https://img.shields.io/endpoint.svg?url=https%3A%2F%2Fapp.lizardbyte.dev%2Fdashboard%2Fshields%2Fcodecov%2FSunshine.json&style=for-the-badge&logo=codecov" alt="Codecov"></a>
-  <a href="https://sonarcloud.io/project/overview?id=SunshineStream_Sunshine"><img src="https://img.shields.io/sonar/quality_gate/SunshineStream_Sunshine.svg?server=https%3A%2F%2Fsonarcloud.io&style=for-the-badge&logo=sonarqubecloud&label=sonarcloud" alt="SonarCloud"></a>
-</div>
+# Farshine Host
 
-## macOS upgrade (this fork)
+Farshine Host is a fork of [Sunshine](https://github.com/SunshineStream/Sunshine) for working on a remote Mac as if you
+were sitting at it. It is for people who do desktop work on a Mac over the network, for example on a Mac mini with no
+monitor. With a matching client it adds a shared clipboard, the client's microphone and trackpad gestures to the stream.
 
-This fork adds macOS host improvements on top of upstream Sunshine:
+The project has two parts. This repository is the host, which runs on the remote Mac.
+[Farshine](https://github.com/yukij3/farshine-client), a fork of [Moonlight](https://moonlight-stream.org), runs on the
+computer in front of you.
 
-* **2560x1440 at 120 fps on Apple silicon.** VideoToolbox can now work on two frames at once
-  (`vt_frames_in_flight = 2`) and uses standard rate control by default. Measured on an M2 Pro:
-  120.1 fps with 11.8 ms average host processing latency, against 79.7 fps and 16.8 ms before.
-* **Correct colors.** Capture uses the color range and matrix the client asked for (Moonlight 6.2 asks for full
-  range; before, it got limited range and washed-out blacks).
-* **Steady latency on headless hosts.** A latency-critical activity keeps App Nap and timer coalescing away while
-  streaming.
-* **Shared clipboard.** Copy and paste text, images, HTML and RTF between the Mac and Moonlight on Windows. It uses
-  the existing Moonlight pairing: install the small companion on the PC, and there is nothing to configure.
-* **Microphone passthrough.** Apps on the Mac record the PC's microphone from a "Sunshine Microphone" input, sent by
-  the same companion over the same pairing.
-* **Trackpad gestures.** The host plays smooth scrolling with momentum, pinch, rotate, smart zoom and the swipes for
-  Spaces and Mission Control from a client that supports the trackpad channel. Small scroll wheel steps from any
-  client add up instead of getting lost.
-* **The display follows the client.** An optional virtual display takes the resolution and frame rate of each client
-  that connects, also when a second device resumes a running session.
+The installed app is still called `Sunshine.app` and keeps its bundle identifier
+(`dev.lizardbyte.app.Sunshine`), so macOS permissions and pairings survive. The web UI still says Sunshine too. macOS
+also ties permissions to the code signature, so if the signature changes, for instance when you switch from an official
+Sunshine build, you have to grant them again.
 
-See [macOS upgrade](docs/macos_upgrade.md) for the details, measurements and a step-by-step install,
-[Clipboard sharing](docs/clipboard.md) for the clipboard companion and its protocol,
-[Microphone passthrough](docs/microphone.md) for the virtual microphone and its protocol,
-[Trackpad gestures](docs/trackpad.md) for the gesture protocol, and
-[Virtual display](docs/virtual_display.md) for the virtual display and its setup.
+Both parts stay compatible with the originals. Official Moonlight can connect to this host, and Farshine can connect to
+an ordinary Sunshine, without the additions that need support on both sides.
 
-## ℹ️ About
+## Platforms
 
-Sunshine is a self-hosted game stream host for Moonlight.
-Offering low-latency, cloud gaming server capabilities with support for AMD, Intel, and Nvidia GPUs for hardware
-encoding. Software encoding is also available. You can connect to Sunshine from any Moonlight client on a variety of
-devices. A web UI is provided to allow configuration, and client pairing, from your favorite web browser. Pair from
-the local server or any mobile device.
+Farshine targets macOS and Windows. Today only the macOS host and the macOS client work. No other operating system is
+supported.
 
-Visit the [Sunshine website](https://sunshine.lizardbyte.dev/) for downloads and an overview.
+| Part   | Platform | Status         | How to get it |
+|--------|----------|----------------|---------------|
+| Host   | macOS    | Available      | [Release](#host) or [source](#building) |
+| Host   | Windows  | In development | Not available yet |
+| Client | macOS    | Available      | [Source](#client-on-macos), no release yet |
+| Client | Windows  | In development | Until then, [official Moonlight with the companion](#client-on-windows) |
 
-LizardByte has the full documentation hosted on [Read the Docs](https://docs.lizardbyte.dev/projects/sunshine)
+## How the parts fit together
 
-* [Stable Docs](https://docs.lizardbyte.dev/projects/sunshine/latest/)
-* [Beta Docs](https://docs.lizardbyte.dev/projects/sunshine/master/)
+```text
+ Computer in front of you                          Remote Mac
++-------------------------------+                 +--------------------------+
+| Farshine (macOS)              |  screen, sound, | Farshine Host            |
+| or Moonlight (Windows)        |  input          | (Sunshine.app)           |
+|                               | <=============> |                          |
+| Farshine: clipboard, gestures |  HTTPS port     | pasteboard, gestures,    |
+| Companion: clipboard, mic     | <=============> | virtual microphone       |
++-------------------------------+                 +--------------------------+
+```
 
-## 🎮 Feature Compatibility
+Streaming uses the ordinary Moonlight protocol. Each addition has its own connection to the HTTPS port that Sunshine
+already listens on (47984 by default). The host accepts it only with the certificate created at pairing, and only while
+that client is streaming, so there is no new port and no second sign-in. The protocols are documented for
+[clipboard](docs/clipboard.md), [microphone](docs/microphone.md) and [trackpad gestures](docs/trackpad.md).
 
-<table>
-    <caption id="gamepad_emulation">Gamepad Emulation</caption>
-    <tr>
-        <th>Feature</th>
-        <th>FreeBSD</th>
-        <th>Linux</th>
-        <th>macOS</th>
-        <th>Windows</th>
-    </tr>
-    <tr>
-        <td colspan="5" align="center">
-        What type of gamepads can be emulated on the host.<br>
-        Clients may support other gamepads.
-        </td>
-    </tr>
-    <tr>
-        <td>Generic</td>
-        <td>🟡<sup>1</sup></td>
-        <td>✅</td>
-        <td>✅<sup>2</sup></td>
-        <td>✅<sup>3</sup></td>
-    </tr>
-    <tr>
-        <td>DualShock / DS4 (PlayStation 4)</td>
-        <td>🟡<sup>1</sup></td>
-        <td>✅</td>
-        <td>✅<sup>2</sup></td>
-        <td>✅<sup>3</sup></td>
-    </tr>
-    <tr>
-        <td>DualSense / DS5 (PlayStation 5)</td>
-        <td>🟡<sup>1</sup></td>
-        <td>✅</td>
-        <td>✅<sup>2</sup></td>
-        <td>✅<sup>3</sup></td>
-    </tr>
-    <tr>
-        <td>Nintendo Switch Pro</td>
-        <td>🟡<sup>1</sup></td>
-        <td>✅</td>
-        <td>✅<sup>2</sup></td>
-        <td>✅<sup>3</sup></td>
-    </tr>
-    <tr>
-        <td>Xbox 360</td>
-        <td>🟡<sup>1</sup></td>
-        <td>✅</td>
-        <td>✅<sup>2</sup></td>
-        <td>✅<sup>3</sup></td>
-    </tr>
-    <tr>
-        <td>Xbox One</td>
-        <td>🟡<sup>1</sup></td>
-        <td>✅</td>
-        <td>✅<sup>2</sup></td>
-        <td>✅<sup>3</sup></td>
-    </tr>
-    <tr>
-        <td>Xbox Series</td>
-        <td>🟡<sup>1</sup></td>
-        <td>✅</td>
-        <td>✅<sup>2</sup></td>
-        <td>✅<sup>3</sup></td>
-    </tr>
-</table>
+## Features by client
 
-> [!NOTE]
-> <sup>1</sup> Missing motion, touchpad input, battery state, RGB LEDs, adaptive triggers, and raw HID output reports.
-> <sup>2</sup> Requires the separately installed and licensed Virtual HID Broker.
-> <sup>3</sup> All profiles are available through the separately installed and licensed Virtual HID Broker. Xbox 360 and DualShock 4 can also use ViGEmBus.
+| Feature | Farshine on macOS | Official Moonlight on Windows with the companion |
+|---------|-------------------|--------------------------------------------------|
+| Video, sound, keyboard and mouse | Yes | Yes |
+| Mac desktop follows the client's resolution ([optional](#virtual-display)) | Yes | Yes |
+| Clipboard in both directions: text, images, HTML, RTF | Yes, built in | Yes, through the companion |
+| Client's microphone on the Mac | No | Yes, through the companion |
+| Two-finger scrolling with momentum | Yes | Ordinary wheel scrolling |
+| Pinch to zoom | Yes | No |
+| Two-finger swipe back and forward | Yes | No |
+| Three-finger Spaces and Mission Control | Yes, after a [trackpad setting](#gesture-setup) | No |
+| Rotate, smart zoom, other multi-finger swipes | Implemented, not yet confirmed in live use | No |
 
-<table>
-    <caption id="encoding_api">Encoding API</caption>
-    <tr>
-        <th>Encoding API</th>
-        <th>GPU Vendor</th>
-        <th>FreeBSD</th>
-        <th>Linux</th>
-        <th>macOS</th>
-        <th>Windows</th>
-    </tr>
-    <tr>
-        <td>AMF</td>
-        <td>AMD</td>
-        <td>➖</td>
-        <td>➖</td>
-        <td>➖</td>
-        <td>✅</td>
-    </tr>
-    <tr>
-        <td>Media Foundation</td>
-        <td>Qualcomm</td>
-        <td>➖</td>
-        <td>➖</td>
-        <td>➖</td>
-        <td>✅</td>
-    </tr>
-    <tr>
-        <td>NVENC</td>
-        <td>NVIDIA</td>
-        <td>➖</td>
-        <td>✅</td>
-        <td>➖</td>
-        <td>✅</td>
-    </tr>
-    <tr>
-        <td>QuickSync</td>
-        <td>Intel</td>
-        <td>➖</td>
-        <td>➖</td>
-        <td>➖</td>
-        <td>✅</td>
-    </tr>
-    <tr>
-        <td rowspan="3">VAAPI</td>
-        <td>AMD</td>
-        <td>✅</td>
-        <td>✅</td>
-        <td>➖</td>
-        <td>➖</td>
-    </tr>
-    <tr>
-        <td>Intel</td>
-        <td>✅</td>
-        <td>✅</td>
-        <td>➖</td>
-        <td>➖</td>
-    </tr>
-    <tr>
-        <td>NVIDIA</td>
-        <td>➖</td>
-        <td>✅</td>
-        <td>➖</td>
-        <td>➖</td>
-    </tr>
-    <tr>
-        <td rowspan="2">Video Toolbox</td>
-        <td>Apple</td>
-        <td>➖</td>
-        <td>➖</td>
-        <td>✅</td>
-        <td>➖</td>
-    </tr>
-    <tr>
-        <td>Intel</td>
-        <td>➖</td>
-        <td>➖</td>
-        <td>✅</td>
-        <td>➖</td>
-    </tr>
-    <tr>
-        <td rowspan="3">Vulkan Video</td>
-        <td>AMD</td>
-        <td>🟡</td>
-        <td>✅</td>
-        <td>➖</td>
-        <td>➖</td>
-    </tr>
-    <tr>
-        <td>Intel</td>
-        <td>🟡</td>
-        <td>🟡</td>
-        <td>➖</td>
-        <td>➖</td>
-    </tr>
-    <tr>
-        <td>NVIDIA</td>
-        <td>➖</td>
-        <td>🟡</td>
-        <td>➖</td>
-        <td>➖</td>
-    </tr>
-    <tr>
-        <td>Software</td>
-        <td>Any</td>
-        <td>✅</td>
-        <td>✅</td>
-        <td>✅</td>
-        <td>✅</td>
-    </tr>
-</table>
+Official Moonlight on other systems may connect with the standard features, but it is not supported.
 
-<table>
-    <caption id="screen_capture">Screen Capture</caption>
-    <tr>
-        <th>Capture Method</th>
-        <th>FreeBSD</th>
-        <th>Linux</th>
-        <th>macOS</th>
-        <th>Windows</th>
-    </tr>
-    <tr>
-        <td>DXGI Desktop Duplication</td>
-        <td>➖</td>
-        <td>➖</td>
-        <td>➖</td>
-        <td>✅</td>
-    </tr>
-    <tr>
-        <td>KMS/DRM</td>
-        <td>✅</td>
-        <td>✅</td>
-        <td>➖</td>
-        <td>➖</td>
-    </tr>
-    <tr>
-        <td>NvFBC (X11 only)</td>
-        <td>➖</td>
-        <td>✅</td>
-        <td>➖</td>
-        <td>➖</td>
-    </tr>
-    <tr>
-        <td>ScreenCaptureKit</td>
-        <td>➖</td>
-        <td>➖</td>
-        <td>✅</td>
-        <td>➖</td>
-    </tr>
-    <tr>
-        <td>Wayland (wlroots)</td>
-        <td>✅</td>
-        <td>✅</td>
-        <td>➖</td>
-        <td>➖</td>
-    </tr>
-    <tr>
-        <td>Windows.Graphics.Capture</td>
-        <td>➖</td>
-        <td>➖</td>
-        <td>➖</td>
-        <td>🟡</td>
-    </tr>
-    <tr>
-        <td>&nbsp;&nbsp;↳ Portable</td>
-        <td>➖</td>
-        <td>➖</td>
-        <td>➖</td>
-        <td>✅</td>
-    </tr>
-    <tr>
-        <td>&nbsp;&nbsp;↳ Service</td>
-        <td>➖</td>
-        <td>➖</td>
-        <td>➖</td>
-        <td>❌</td>
-    </tr>
-    <tr>
-        <td>X11</td>
-        <td>✅</td>
-        <td>✅</td>
-        <td>➖</td>
-        <td>➖</td>
-    </tr>
-    <tr>
-        <td>XDG Desktop Portal</td>
-        <td>✅</td>
-        <td>✅</td>
-        <td>➖</td>
-        <td>➖</td>
-    </tr>
-    <tr>
-        <td>KWin Screencast</td>
-        <td>✅</td>
-        <td>✅</td>
-        <td>➖</td>
-        <td>➖</td>
-    </tr>
-</table>
+The host also changes a few things for every client:
 
-<table>
-    <caption id="capture_encoding_compat">Capture → Encoding Compatibility (Linux/FreeBSD)</caption>
-    <tr>
-        <th>Capture Method</th>
-        <th>VAAPI</th>
-        <th>Vulkan Video</th>
-        <th>NVENC (CUDA)</th>
-        <th>Software</th>
-    </tr>
-    <tr>
-        <td>KMS/DRM</td>
-        <td>✅</td>
-        <td>✅</td>
-        <td>✅</td>
-        <td>✅</td>
-    </tr>
-    <tr>
-        <td>NvFBC</td>
-        <td>❌</td>
-        <td>❌</td>
-        <td>✅</td>
-        <td>❌</td>
-    </tr>
-    <tr>
-        <td>Wayland (wlroots)</td>
-        <td>✅</td>
-        <td>✅</td>
-        <td>✅</td>
-        <td>✅</td>
-    </tr>
-    <tr>
-        <td>X11</td>
-        <td>✅</td>
-        <td>❌</td>
-        <td>✅</td>
-        <td>✅</td>
-    </tr>
-    <tr>
-        <td>XDG Desktop Portal</td>
-        <td>✅</td>
-        <td>✅</td>
-        <td>✅</td>
-        <td>✅</td>
-    </tr>
-    <tr>
-        <td>KWin Screencast</td>
-        <td>✅</td>
-        <td>✅</td>
-        <td>✅</td>
-        <td>✅</td>
-    </tr>
-</table>
+- VideoToolbox can encode two frames at once, which allows 2560x1440 at 120 fps on Apple silicon
+  ([a setting](#first-start-and-permissions)).
+- The screen is captured in the color range and matrix the client asks for. A client that asks for full range no longer
+  gets washed-out blacks.
+- A headless or background host is kept out of App Nap while streaming.
+- Ctrl, Option, Shift and Command pressed or held on their own reach macOS.
+- Small high-resolution scroll steps add up instead of being dropped.
 
-**Legend:** ✅ Supported | 🟡 Partial Support | ❌ Not Yet Supported | ➖ Not Applicable
+The frame rate was measured on a headless Mac mini M2 Pro with a 2560x1440 virtual display, streaming HEVC 8-bit at
+100 Mbps over gigabit Ethernet to Moonlight-qt 6.2 on a Windows PC, with 120 fps requested and a frame rate test page on
+screen. With two frames in flight the stream reached 120.1 fps at 11.8 ms average host processing latency. With
+upstream Sunshine's encoder settings it reached 79.7 fps at 16.8 ms. Details are in
+[the measurements](docs/macos_upgrade.md#measured).
 
-## 🖥️ System Requirements
+## Requirements
 
-> [!WARNING]
-> These tables are a work in progress. Do not purchase hardware based on this information.
+On the remote Mac:
 
-<table>
-    <caption id="minimum_requirements">Minimum Requirements</caption>
-    <tr>
-        <th>Component</th>
-        <th>Requirement</th>
-    </tr>
-    <tr>
-        <td rowspan="3">GPU</td>
-        <td>AMD: VCE 1.0 or higher, see: <a href="https://github.com/obsproject/obs-amd-encoder/wiki/Hardware-Support">obs-amd hardware support</a></td>
-    </tr>
-    <tr>
-        <td>
-            Intel:<br>
-            &nbsp;&nbsp;FreeBSD/Linux: VAAPI-compatible, see: <a href="https://www.intel.com/content/www/us/en/developer/articles/technical/linuxmedia-vaapi.html">VAAPI hardware support</a><br>
-            &nbsp;&nbsp;Windows: Skylake or newer with QuickSync encoding support
-        </td>
-    </tr>
-    <tr>
-        <td>Nvidia: NVENC enabled cards, see: <a href="https://developer.nvidia.com/video-encode-and-decode-gpu-support-matrix-new">nvenc support matrix</a></td>
-    </tr>
-    <tr>
-        <td rowspan="2">CPU</td>
-        <td>AMD: Ryzen 3 or higher</td>
-    </tr>
-    <tr>
-        <td>Intel: Core i3 or higher</td>
-    </tr>
-    <tr>
-        <td>RAM</td>
-        <td>4GB or more</td>
-    </tr>
-    <tr>
-        <td rowspan="6">OS</td>
-        <td>FreeBSD: 15.1+</td>
-    </tr>
-    <tr>
-        <td>Linux/Debian: 13+ (trixie)</td>
-    </tr>
-    <tr>
-        <td>Linux/Fedora: 43+</td>
-    </tr>
-    <tr>
-        <td>Linux/Ubuntu: 22.04+ (jammy)</td>
-    </tr>
-    <tr>
-        <td>macOS: 15.0+</td>
-    </tr>
-    <tr>
-        <td>Windows: 11+</td>
-    </tr>
-    <tr>
-        <td rowspan="2">Network</td>
-        <td>Host: 5GHz, 802.11ac</td>
-    </tr>
-    <tr>
-        <td>Client: 5GHz, 802.11ac</td>
-    </tr>
-</table>
+- Apple silicon and macOS 15 or newer.
+- The app in release 2026.12.27 was built and tested on macOS 27 and may not run on older versions. Build from source
+  there.
+- Trackpad gestures have been verified on macOS 27 only.
 
-<table>
-    <caption id="4k_suggestions">4k Suggestions</caption>
-    <tr>
-        <th>Component</th>
-        <th>Requirement</th>
-    </tr>
-    <tr>
-        <td rowspan="3">GPU</td>
-        <td>AMD: Video Coding Engine 3.1 or higher</td>
-    </tr>
-    <tr>
-        <td>
-            Intel:<br>
-            &nbsp;&nbsp;FreeBSD/Linux: HD Graphics 510 or higher<br>
-            &nbsp;&nbsp;Windows: Skylake or newer with QuickSync encoding support
-        </td>
-    </tr>
-    <tr>
-        <td>
-            Nvidia:<br>
-            &nbsp;&nbsp;FreeBSD/Linux: GeForce RTX 2000 series or higher<br>
-            &nbsp;&nbsp;Windows: Geforce GTX 1080 or higher
-        </td>
-    </tr>
-    <tr>
-        <td rowspan="2">CPU</td>
-        <td>AMD: Ryzen 5 or higher</td>
-    </tr>
-    <tr>
-        <td>Intel: Core i5 or higher</td>
-    </tr>
-    <tr>
-        <td rowspan="2">Network</td>
-        <td>Host: CAT5e ethernet or better</td>
-    </tr>
-    <tr>
-        <td>Client: CAT5e ethernet or better</td>
-    </tr>
-</table>
+On the computer in front of you, one of these:
 
-<table>
-    <caption id="hdr_suggestions">HDR Suggestions</caption>
-    <tr>
-        <th>Component</th>
-        <th>Requirement</th>
-    </tr>
-    <tr>
-        <td rowspan="3">GPU</td>
-        <td>AMD: Video Coding Engine 3.4 or higher</td>
-    </tr>
-    <tr>
-        <td>Intel: HD Graphics 730 or higher</td>
-    </tr>
-    <tr>
-        <td>Nvidia: Pascal-based GPU (GTX 10-series) or higher</td>
-    </tr>
-    <tr>
-        <td rowspan="2">CPU</td>
-        <td>AMD: Ryzen 5 or higher</td>
-    </tr>
-    <tr>
-        <td>Intel: Core i5 or higher</td>
-    </tr>
-    <tr>
-        <td rowspan="2">Network</td>
-        <td>Host: CAT5e ethernet or better</td>
-    </tr>
-    <tr>
-        <td>Client: CAT5e ethernet or better</td>
-    </tr>
-</table>
+- A Mac with Apple silicon for Farshine, with Xcode and [Homebrew](https://brew.sh) to build it.
+- A Windows PC with official Moonlight and the companion. The companion needs the
+  [.NET 8 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/8.0) unless you take the self-contained build.
 
-## ❓ Support
+## Install
 
-Our support methods are listed in our [LizardByte Docs](https://docs.lizardbyte.dev/latest/about/support.html).
+### Host
 
-## 💲 Sponsors and Supporters
+Release [2026.12.27](https://github.com/yukij3/farshine/releases/tag/macos-upgrade-2026.12.27), a pre-release and the
+latest as of January 2027, does not include trackpad gestures. If you want them,
+[build from source](#building). To install the release:
 
-<p align="center">
-  <img src='https://cdn.jsdelivr.net/gh/LizardByte/contributors@dist/sponsors.svg' alt="Sponsors"/>
-</p>
+1. Download `Sunshine-macos-arm64.zip` and unzip it.
+2. Quit Sunshine if it is running, and move `Sunshine.app` to `/Applications`.
+3. The app is signed with a self-signed certificate and is not notarized, so remove the quarantine mark:
 
-## 👥 Contributors
+   ```sh
+   xattr -dr com.apple.quarantine /Applications/Sunshine.app
+   ```
 
-Thank you to all the contributors who have helped make Sunshine better!
+4. Open `Sunshine.app`.
 
-### GitHub
+The same release has `Sunshine-macos-tools.zip`, with the two optional parts below already built. Remove the quarantine
+mark from the unzipped folder too. If you build from source, run each part's `build.sh` before its `install.sh`.
 
-<p align="center">
-  <img src='https://cdn.jsdelivr.net/gh/LizardByte/contributors@dist/github.Sunshine.svg' alt="GitHub contributors"/>
-</p>
+### Virtual display
 
-### CrowdIn
+Without a virtual display, the host streams the Mac's display at that display's own size. The VDisplay tool adds one
+that takes the resolution and frame rate of each client that connects, which is useful on a Mac without a monitor. It
+relies on `CGVirtualDisplay`, a private Apple API.
 
-<p align="center">
-  <img src='https://cdn.jsdelivr.net/gh/LizardByte/contributors@dist/crowdin.606145.svg' alt="CrowdIn contributors"/>
-</p>
+Run `tools/virtual-display/install.sh` as the user who runs Sunshine, without `sudo`. Then add its prep command to the
+Desktop application as described in [Virtual display](docs/virtual_display.md#setup).
+
+### Microphone
+
+To let apps on the Mac record the client's microphone, run `sudo tools/virtual-mic/install.sh`, which restarts the Mac's
+audio service. Then choose **Sunshine Microphone** as the input in the app that should hear you. Only the Windows
+companion sends a microphone today. See [Microphone passthrough](docs/microphone.md).
+
+### Client on macOS
+
+Farshine has no release yet. Follow the [build steps](https://github.com/yukij3/farshine-client#build-and-install) in
+its repository.
+
+### Client on Windows
+
+1. Install official [Moonlight](https://moonlight-stream.org) and [pair it](#pairing) with the host.
+2. Download `SunshineClipboard.exe` (or `SunshineClipboard-selfcontained.exe`) from the
+   [release](https://github.com/yukij3/farshine/releases/tag/macos-upgrade-2026.12.27) and run it once.
+
+The companion installs itself for the current user, starts at logon and works while a Moonlight stream is open. It
+reuses Moonlight's pairing, so there is nothing to configure. `SunshineClipboard.exe --uninstall` removes it.
+
+## First start and permissions
+
+On the remote Mac, open `https://localhost:47990`, accept the browser's warning about the self-signed certificate and
+create a user name and password. Then grant what macOS asks for:
+
+| Permission | Needed for |
+|------------|------------|
+| Screen Recording | Capturing the screen |
+| Keyboard and mouse control (Accessibility) | Input, including gestures |
+| Local Network | Letting clients find the Mac |
+| System Audio Recording | Streaming the Mac's sound |
+| Paste from Other Apps, set to Allow, if macOS asks | Clipboard sharing |
+
+**Troubleshooting > Permissions** in the web UI lists the permissions and opens the matching pages of System Settings.
+Passing the microphone through needs no permission for Sunshine itself, but each app on the Mac that records from
+Sunshine Microphone asks for its own.
+
+For 2560x1440 at 120 fps, set **Configuration > VideoToolbox Encoder > VideoToolbox Frames in Flight** to 2, or add
+this to `sunshine.conf`:
+
+```ini
+encoder = videotoolbox
+vt_frames_in_flight = 2
+```
+
+On a Mac without a monitor, use a virtual display in a 1x (non-HiDPI) mode. A HiDPI virtual display limits capture to
+60 fps. VDisplay always sets a 1x mode.
+
+## Pairing
+
+1. Open Farshine or Moonlight and select the Mac. If it is not listed, add it by address.
+2. The client shows a PIN. In the host's web UI, open **PIN**, type it and give the device a name.
+3. Back in the client, open **Desktop**.
+
+Farshine on macOS shares settings and pairings with official Moonlight, so a Mac that is already paired needs nothing
+more. Don't stream from the same host with both at once, because the host sees them as one client.
+
+The client sends the Command key (the Windows key on a PC) only while **Capture system keyboard shortcuts** is on in its
+settings. Turn it on for desktop work.
+
+## Gesture setup
+
+Gestures need Farshine on a Mac. By default macOS uses three and four fingers for Spaces and Mission Control. Farshine
+can see those touches but cannot stop macOS from acting on them, so it forwards only the swipes that macOS leaves free.
+
+On the Mac in front of you, move the system gestures to four fingers in **System Settings > Trackpad > More Gestures**:
+
+| Setting | Value |
+|---------|-------|
+| Swipe between full-screen applications | Swipe Left or Right with Four Fingers |
+| Mission Control | Swipe Up with Four Fingers |
+| App Exposé | Swipe Down with Four Fingers, or Off |
+
+Three fingers then switch Spaces and open Mission Control on the remote Mac, and four fingers still work locally. Turn
+off **Three finger drag** in the accessibility settings if you use it, since it takes three fingers away again.
+
+Farshine never changes these settings. It reads them when a stream starts and when its window becomes active.
+Two-finger scrolling and pinching need no setup. Gestures are on by default on both sides: **Send trackpad gestures to
+the host** in Farshine under **Settings > Input Settings**, and **Trackpad Gestures** in the host's web UI.
+
+## Settings for weak networks
+
+This fork has no measurements on slow or lossy links yet. These are the controls to try.
+
+In the client's settings:
+
+- Lower **Video bitrate**.
+- Lower the resolution or the frame rate. With the virtual display, the Mac's desktop changes to the resolution you
+  choose.
+- Turn on **Show performance stats while streaming** to see whether the network is dropping frames. The shortcut is
+  Control+Option+Shift+S on a Mac and Ctrl+Alt+Shift+S on Windows.
+
+On the host, in the web UI or `sunshine.conf`:
+
+- [`max_bitrate`](docs/configuration.md#max_bitrate) caps the bitrate whatever the client asks for. The default, 0,
+  sets no cap.
+- [`fec_percentage`](docs/configuration.md#fec_percentage) (default 20) is the amount of error correction data. A higher
+  value recovers from more packet loss and uses more bandwidth.
+
+The additions run over TCP. When the connection lags, Farshine merges queued gesture updates and still delivers the
+start and end of each gesture. Large clipboard items take longer to arrive.
+
+## Troubleshooting
+
+| Problem | What to check |
+|---------|---------------|
+| macOS refuses to open the downloaded app | Remove the quarantine mark ([step 3](#host)). |
+| Permissions are missing after an update | The new build has a different signature. Grant them again. If a switch is on and access is still denied, remove the Sunshine entry and add the installed app again. |
+| No more than 60 fps on a Mac without a monitor | The virtual display is in a HiDPI mode. Switch to 1x. |
+| 1440p does not reach 120 fps | Set `vt_frames_in_flight = 2`. |
+| No gestures at all | The host must be built from source (release 2026.12.27 has none), with gestures and mouse input enabled there and gesture sending on in Farshine. Farshine's log, `/tmp/Moonlight-*.log`, should say `Trackpad channel is open`. |
+| Three-finger swipes move the local Mac | See [Gesture setup](#gesture-setup). |
+| Command shortcuts act on the local computer | Turn on **Capture system keyboard shortcuts**. |
+| The clipboard does not sync | Check that sharing is on at both ends and that macOS allows Paste from Other Apps. The host log (**Troubleshooting** in the web UI) has lines that start with `clipboard:`. |
+| The clipboard does not sync on Windows | Stream with official Moonlight and read `%LOCALAPPDATA%\SunshineClipboard\clipboard.log`. |
+| The Mac does not hear the microphone | See [microphone troubleshooting](docs/microphone.md#troubleshooting). |
+| A second device gets the first one's resolution | A dropped client counts as streaming for 10 seconds by default. Wait, then reconnect. See [virtual display troubleshooting](docs/virtual_display.md#troubleshooting). |
+
+## Known limitations
+
+- No published release includes trackpad gestures yet.
+- Farshine has no release. Its Mac build is for Apple silicon only.
+- The Windows host and the Windows client are in development.
+- On a Windows client, clipboard and microphone come from the companion, which works with official Moonlight. Moving
+  both into Farshine is planned.
+- A Mac client cannot send its microphone yet.
+- The clipboard does not carry files, and one copy is limited to 32 MB. Changes made on the host while no client is
+  connected are not sent.
+- Gestures use undocumented macOS event fields and the virtual display uses a private API. A macOS update can break
+  either.
+- Releases are not notarized.
+- The web UI's update check still looks at upstream Sunshine. Installing the build it offers replaces Farshine Host with
+  official Sunshine.
+
+## Building
+
+Build the host on an Apple silicon Mac with the Xcode command line tools and Homebrew:
+
+```sh
+brew install boost cmake miniupnpc ninja node openssl@3 opus pkg-config qtbase qtsvg
+git clone --recurse-submodules https://github.com/yukij3/farshine.git
+cd farshine
+security find-identity -p codesigning     # lists your signing identities
+scripts/build-install.sh -s <SHA-1 of your identity>
+```
+
+The script builds `Sunshine.app`, signs it with the identity you name and installs it to `/Applications`. Quit a running
+Sunshine first. A self-signed code signing certificate made in Keychain Access is enough, and using the same one for
+every build keeps your permissions. `-s -` signs ad hoc instead, and then macOS asks for the permissions again after
+every build. `--help` lists the other options.
+
+The optional parts and the Windows companion have their own build scripts:
+
+```sh
+tools/virtual-display/build.sh
+tools/virtual-mic/build.sh
+tools/clipboard-companion/build.sh        # needs the .NET 8 SDK or newer
+```
+
+To build the client, see [Farshine](https://github.com/yukij3/farshine-client#build-and-install).
+
+## Contributing
+
+Open issues and pull requests in this repository, with pull requests against the `macos-perf` branch. Problems with
+anything Farshine adds belong here, not with the Sunshine or Moonlight projects.
+
+The host tests are in `tests/` and build into `test_sunshine` when the CMake option `BUILD_TESTS` is on. VDisplay and
+the microphone driver each have a `test/run.sh` under `tools/`.
+
+## Credits and licence
+
+Farshine Host is built on [Sunshine](https://github.com/SunshineStream/Sunshine), started by loki and developed by
+LizardByte and the Sunshine contributors. Farshine is built on
+[Moonlight](https://github.com/moonlight-stream/moonlight-qt) by Cameron Gutman and the Moonlight Game Streaming
+Project. Farshine Host and Farshine are independent forks. Neither upstream project endorses them or is responsible for
+them.
+
+macOS has no public API for creating gesture events. The facts needed to do it came from WebKit, Apple's IOHIDFamily,
+[Mac Mouse Fix](https://github.com/noah-nuebling/mac-mouse-fix) by Noah Nuebling and
+[InstantSpaceSwitcher](https://github.com/jurplel/InstantSpaceSwitcher) by jurplel. No code was taken from them.
+
+Farshine Host is licensed under the [GNU General Public License v3.0](LICENSE). See also [NOTICE](NOTICE).
