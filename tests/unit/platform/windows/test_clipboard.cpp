@@ -342,27 +342,30 @@ namespace {
 
   TEST_F(WindowsClipboardTest, WaitsForAppsThatHoldTheClipboard) {
     copy({{CF_UNICODETEXT, unicode(L"busy")}});
-    const auto hold = [](std::chrono::milliseconds time) {
+    std::promise<void> release;
+    const auto hold = [](std::future<void> released, std::chrono::milliseconds time) {
       std::promise<void> opened;
       auto ready = opened.get_future();
-      std::thread holder {[time, opened = std::move(opened)]() mutable {
+      std::thread holder {[time, released = std::move(released), opened = std::move(opened)]() mutable {
         EXPECT_TRUE(open());
         opened.set_value();
-        std::this_thread::sleep_for(time);
+        released.wait_for(time);
         CloseClipboard();
       }};
       ready.get();
       return holder;
     };
-    auto holder = hold(150ms);
+    auto holder = hold(release.get_future(), 150ms);
     EXPECT_EQ(board->read().status, status_e::ok);
     holder.join();
 
-    holder = hold(1500ms);
+    release = {};
+    holder = hold(release.get_future(), 30s);
     EXPECT_EQ(board->read().status, status_e::empty);
     clip_t clip;
     clip.set(format_e::text, "x");
     EXPECT_FALSE(board->write(clip));
+    release.set_value();
     holder.join();
     EXPECT_TRUE(paste(CF_UNICODETEXT).starts_with(unicode(L"busy")));
   }

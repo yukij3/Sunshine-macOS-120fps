@@ -8,6 +8,7 @@
 
 #ifdef _WIN32
   // standard includes
+  #include <array>
   #include <chrono>
   #include <cstdlib>
   #include <memory>
@@ -337,9 +338,6 @@ namespace {
     auto *window = CreateWindowExW(WS_EX_TOPMOST, window_class.lpszClassName, L"Trackpad test", WS_POPUP | WS_VISIBLE, 0, 0, 400, 400, nullptr, nullptr, window_class.hInstance, nullptr);
     ASSERT_NE(window, nullptr);
     SetWindowLongPtrW(window, GWLP_USERDATA, reinterpret_cast<LONG_PTR>(&log));
-    SetForegroundWindow(window);
-    SetFocus(window);
-    SetCursorPos(200, 200);
     const auto pump = [](std::chrono::milliseconds time) {
       const auto end = std::chrono::steady_clock::now() + time;
       while (std::chrono::steady_clock::now() < end) {
@@ -350,7 +348,26 @@ namespace {
         std::this_thread::sleep_for(5ms);
       }
     };
+    pump(200ms);
+    // Windows activates a window of a background process only when the user clicks it.
+    SetCursorPos(200, 200);
+    std::array<INPUT, 2> click {};
+    click[0].type = click[1].type = INPUT_MOUSE;
+    click[0].mi.dwFlags = MOUSEEVENTF_LEFTDOWN;
+    click[1].mi.dwFlags = MOUSEEVENTF_LEFTUP;
+    ASSERT_EQ(SendInput(2, click.data(), sizeof(INPUT)), 2u);
     pump(300ms);
+    SetForegroundWindow(window);
+    SetFocus(window);
+    pump(100ms);
+    const auto class_of = [](HWND other) {
+      std::array<char, 128> name {};
+      GetClassNameA(other, name.data(), static_cast<int>(name.size()));
+      return std::string {name.data()};
+    };
+    POINT pointer {};
+    GetCursorPos(&pointer);
+    SCOPED_TRACE("pointer at " + std::to_string(pointer.x) + "," + std::to_string(pointer.y) + " over \"" + class_of(WindowFromPoint(pointer)) + "\", foreground \"" + class_of(GetForegroundWindow()) + "\", focus " + (GetFocus() == window ? "ours" : "elsewhere"));
 
     auto options = platf::trackpad_input::system_options();
     options.high_resolution = []() {

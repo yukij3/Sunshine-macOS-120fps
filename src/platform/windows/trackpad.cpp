@@ -193,7 +193,7 @@ namespace platf::trackpad_input {
         {
           // Win+Tab opens and closes Task View.
           const bool open = options.task_view_open();
-          if (open != direction > 0) {
+          if (open != (direction > 0)) {
             press_shortcut({VK_LWIN}, VK_TAB);
           } else if (!open) {
             press_shortcut({VK_LWIN}, 'D');
