@@ -54,7 +54,6 @@
 // local includes
 #include "misc.h"
 #include "nvprefs/nvprefs_interface.h"
-#include "src/clipboard.h"
 #include "src/entry_handler.h"
 #include "src/globals.h"
 #include "src/logging.h"
@@ -1183,15 +1182,6 @@ namespace platf {
     if (FAILED(hr)) {
       BOOST_LOG(error) << "SetThreadDescription failed: " << hr;
     }
-  }
-
-  /**
-   * @brief Clipboard sharing is not implemented on Windows hosts yet.
-   *
-   * @return nullptr.
-   */
-  std::unique_ptr<clipboard::board_t> make_clipboard() {
-    return nullptr;
   }
 
   /**
