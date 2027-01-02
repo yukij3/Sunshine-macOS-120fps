@@ -374,6 +374,10 @@ jobs:
         id: test
         shell: msys2 {0}
         working-directory: build/tests
+        env:
+          # These tests change the clipboard and move the pointer, so they run only when asked.
+          SUNSHINE_TEST_CLIPBOARD: 1
+          SUNSHINE_TEST_INPUT: 1
         run: ./test_sunshine.exe --gtest_color=yes --gtest_output=xml:test_results.xml
 
       - name: Upload system tray screenshots
