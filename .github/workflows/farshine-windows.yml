@@ -1,0 +1,42 @@
+---
+name: Farshine Windows
+permissions: {}
+
+# Builds, tests and packages the Windows host without the rest of the upstream CI workflow. It needs no secrets and
+# publishes nothing: the installer, the portable archive and the debug symbols are artifacts of the run.
+on:
+  push:
+    branches:
+      - feat/windows-host
+  workflow_dispatch:
+
+concurrency:
+  group: "${{ github.workflow }}-${{ github.ref }}"
+  cancel-in-progress: true
+
+jobs:
+  version:
+    name: Version
+    permissions: {}
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - name: Derive the version from the date
+        id: version
+        # Same form as upstream releases: year.month-day.time, without leading zeros.
+        run: |
+          now=$(date -u +'%Y %m%d %H%M%S')
+          read -r year day time <<< "${now}"
+          echo "version=${year}.$((10#${day})).$((10#${time}))" >> "${GITHUB_OUTPUT}"
+
+  windows:
+    name: Windows
+    needs: version
+    permissions:
+      contents: read
+    uses: ./.github/workflows/ci-windows.yml
+    with:
+      publish_release: 'false'
+      release_commit: ${{ github.sha }}
+      release_version: ${{ needs.version.outputs.version }}
