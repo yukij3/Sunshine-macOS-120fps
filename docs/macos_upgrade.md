@@ -15,6 +15,8 @@ latency, correct colors, and a shared clipboard with Moonlight on Windows. Every
 | Privacy indicator kept out of the capture | Cherry-picked from upstream: the purple screen-recording dot does not appear in the stream. |
 | [Clipboard sharing](clipboard.md) | Copy and paste between the Mac and the Moonlight PC: text, images, HTML and RTF, both ways, secured by the existing Moonlight pairing. |
 | [Microphone passthrough](microphone.md) | Apps on the Mac record the PC's microphone from a "Sunshine Microphone" input, over the same pairing. The PC's microphone is open only while something records it. |
+| [Trackpad gestures](trackpad.md) | A client that supports the trackpad channel scrolls with phases and momentum, pinches, rotates, smart-zooms, and swipes between Spaces and into Mission Control. Verified on macOS 27. |
+| Scroll remainder | High-resolution wheel steps smaller than a pixel add up instead of being dropped. A full wheel detent is the same event as before. |
 | [Virtual display](virtual_display.md) | An optional virtual display takes the resolution and frame rate of each client that connects. |
 | [`prep-cmd-on-resume`](app_examples.md#prep-commands-on-resume) | An application's prep commands can run again when a client resumes it, so they can adapt the host to a second device. |
 | `scripts/build-install.sh` | Builds, signs with an identity you name, and installs `Sunshine.app`. |

@@ -61,12 +61,16 @@ This fork adds macOS host improvements on top of upstream Sunshine:
   the existing Moonlight pairing: install the small companion on the PC, and there is nothing to configure.
 * **Microphone passthrough.** Apps on the Mac record the PC's microphone from a "Sunshine Microphone" input, sent by
   the same companion over the same pairing.
+* **Trackpad gestures.** The host plays smooth scrolling with momentum, pinch, rotate, smart zoom and the swipes for
+  Spaces and Mission Control from a client that supports the trackpad channel. Small scroll wheel steps from any
+  client add up instead of getting lost.
 * **The display follows the client.** An optional virtual display takes the resolution and frame rate of each client
   that connects, also when a second device resumes a running session.
 
 See [macOS upgrade](docs/macos_upgrade.md) for the details, measurements and a step-by-step install,
 [Clipboard sharing](docs/clipboard.md) for the clipboard companion and its protocol,
-[Microphone passthrough](docs/microphone.md) for the virtual microphone and its protocol, and
+[Microphone passthrough](docs/microphone.md) for the virtual microphone and its protocol,
+[Trackpad gestures](docs/trackpad.md) for the gesture protocol, and
 [Virtual display](docs/virtual_display.md) for the virtual display and its setup.
 
 ## ℹ️ About
